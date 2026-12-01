@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tuition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#EEECF8;--card:#fff;--ink:#1B1A2E;--mute:#5F5C78;--soft:#F6F5FC;--line:#E6E3F2;
+--v:#6D5DD3;--v-d:#3F31A3;--v-l:#E4DEFB;--mint:#D7EEE6;--mint-d:#1E6B4E;--butter:#FBEFC4;--butter-d:#6A5523;--sky:#DCE8FB;--sky-d:#234C9A;--peach:#FBE0D4;--peach-d:#7A4430;--grey:#ECEAF2;--grey-d:#4A4766}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Poppins,system-ui,sans-serif;color:var(--ink);font-size:15px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--v-d)}
+h1,h2,h3{margin:0}
+.layout{display:flex;gap:20px;min-height:100vh;padding:20px;align-items:flex-start}
+nav.side{width:230px;flex-shrink:0;background:#fff;border-radius:28px;padding:22px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:20px;min-height:calc(100vh - 40px)}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 20px;font-weight:700;font-size:20px}
+.brand i{width:36px;height:36px;border-radius:12px;background:var(--v);display:flex;align-items:center;justify-content:center}
+.navlabel{font-size:12px;font-weight:600;color:var(--mute);padding:0 10px 4px}
+.stu{display:flex;align-items:center;gap:10px;padding:8px;border-radius:16px;border:none;background:none;text-align:left;width:100%}
+.stu:hover{background:var(--soft)}
+.stu.on{background:var(--ink);color:#fff}
+.stu small{margin-left:auto;font-size:12px;opacity:.75}
+.av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex-shrink:0}
+.addstu{margin-top:8px;padding:11px;border:1.5px dashed #C8C3E6;background:none;border-radius:16px;color:var(--mute);font-size:14px}
+.navfoot{margin-top:auto;display:flex;align-items:center;gap:10px;padding:10px;border:none;background:none;color:var(--mute);font-size:14px;border-radius:14px}
+.navfoot:hover,.navfoot.on{background:var(--soft);color:var(--ink)}
+main{flex:1;min-width:0;display:flex;flex-direction:column;gap:18px}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;padding:6px 4px 0}
+.who{display:flex;align-items:center;gap:16px}
+.who .av{width:60px;height:60px;font-size:24px}
+.who h1{font-size:30px;font-weight:700;line-height:1.1}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{padding:4px 12px;border-radius:99px;font-size:12px;font-weight:500;background:#fff;color:var(--mute)}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.btn{padding:11px 20px;border-radius:99px;border:none;background:#fff;font-size:14px;font-weight:500}
+.btn.dark{background:var(--ink);color:#fff;font-weight:600}
+.btn.v{background:var(--v);color:#fff;font-weight:600}
+.btn.sm{padding:7px 14px;font-size:13px}
+.btn.ghost{background:var(--soft)}
+.btn.danger{background:var(--peach);color:var(--peach-d)}
+.link{border:none;background:none;padding:0;color:var(--v-d);font-size:13px;font-weight:500}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;padding:6px;background:#fff;border-radius:99px;align-self:flex-start}
+.tab{padding:9px 18px;border:none;border-radius:99px;background:none;color:var(--mute);font-size:14px}
+.tab.on{background:var(--v);color:#fff;font-weight:600}
+.card{background:#fff;border-radius:24px;padding:22px}
+.card h2{font-size:17px;font-weight:600}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.grid{display:grid;gap:14px}
+.g-tiles{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.g-2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.tile{border-radius:24px;padding:18px;display:flex;flex-direction:column;gap:4px;min-height:112px}
+.tile .lab{font-size:13px}
+.tile .big{font-size:26px;font-weight:700;line-height:1.2}
+.tile .big span{font-size:14px;font-weight:500}
+.tile .sub{font-size:12px;font-weight:500}
+.t-v{background:var(--v-l);color:var(--v-d)}.t-v .big{color:var(--ink)}
+.t-m{background:var(--mint);color:var(--mint-d)}.t-m .big{color:var(--ink)}
+.t-b{background:var(--butter);color:var(--butter-d)}.t-b .big{color:var(--ink)}
+.t-s{background:var(--sky);color:var(--sky-d)}.t-s .big{color:var(--ink)}
+.t-p{background:var(--peach);color:var(--peach-d)}.t-p .big{color:var(--ink)}
+.next{background:var(--v);color:#fff}
+.pill-lab{font-size:13px;font-weight:600;padding:4px 12px;background:rgba(255,255,255,.18);border-radius:99px;align-self:flex-start}
+.muted{color:var(--mute)}
+.small{font-size:13px}
+.empty{color:var(--mute);font-size:14px;padding:6px 0}
+.bars{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;height:200px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
+.bar .val{font-size:12px;font-weight:600;background:var(--ink);color:#fff;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.bar .col{width:100%;max-width:54px;border-radius:99px}
+.bar .x{font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.rings{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 8px;text-align:center;font-size:12px;color:var(--grey-d)}
+.lessons{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.lrow{display:flex;align-items:center;gap:12px;padding:12px;border-radius:18px;background:var(--soft);border:none;text-align:left;width:100%}
+.lrow .d{width:44px;height:44px;flex-shrink:0;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:14px;font-weight:700;line-height:1}
+.lrow .d small{font-size:10px;font-weight:500;margin-top:2px}
+.lrow b{font-size:14px;font-weight:600;display:block}
+.lrow span.s{font-size:12px;color:var(--mute)}
+.status{min-width:136px;padding:6px 12px;border:none;border-radius:99px;font-size:12px;font-weight:600}
+.st-d{background:var(--mint);color:var(--mint-d)}.st-g{background:var(--sky);color:var(--sky-d)}.st-n{background:var(--grey);color:var(--grey-d)}
+.tag{font-size:11px;font-weight:600;padding:3px 9px;border-radius:99px;border:1px solid transparent;background:none}
+.tag.off{color:#A9A6BE;border-color:#E2DFEE}
+.tag.hard{background:var(--peach);color:var(--peach-d)}
+.tag.school{background:var(--butter);color:var(--butter-d)}
+.gr{font-size:11px;font-weight:600;padding:3px 8px;border-radius:8px;background:var(--v-l);color:var(--v-d);white-space:nowrap}
+.trow{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:14px;background:#F8F7FC}
+.trow .nm{flex:1;min-width:0;font-size:14px}
+.filters{display:flex;flex-wrap:wrap;gap:6px}
+.fchip{padding:7px 14px;border-radius:99px;border:none;background:#fff;font-size:13px;color:var(--mute)}
+.fchip.on{background:var(--ink);color:#fff}
+.switch{display:flex;align-items:center;gap:10px;padding:8px 16px 8px 8px;background:#fff;border-radius:99px;font-size:14px;border:none}
+.switch i{width:44px;height:26px;border-radius:99px;background:#D6D3E6;position:relative;display:inline-block;transition:.2s}
+.switch i:after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+.switch.on i{background:var(--v)}.switch.on i:after{left:21px}
+.pgrid{display:grid;grid-template-columns:130px repeat(3,minmax(120px,1fr));gap:8px;min-width:520px}
+.pcell{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 14px;border:none;border-radius:16px;text-align:left;min-height:56px}
+.pcell b{font-size:15px}.pcell span{font-size:11px;font-weight:500}
+.w-a{background:var(--v-l);color:var(--v-d)}.w-m{background:var(--mint);color:var(--mint-d)}.w-b{background:var(--butter);color:var(--butter-d)}.w-x{background:var(--soft);color:#8A87A3}
+.list .li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
+.list .li:last-child{border-bottom:none}
+.note{padding:16px;border-radius:18px;background:var(--soft);display:flex;flex-direction:column;gap:8px}
+.note.pin{background:var(--butter)}
+.note p{margin:0;white-space:pre-wrap;line-height:1.55}
+/* modal */
+.scrim{position:fixed;inset:0;background:rgba(27,26,46,.35);display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto;z-index:20}
+.modal{background:var(--bg);border-radius:28px;padding:24px;width:100%;max-width:780px;display:flex;flex-direction:column;gap:14px}
+.modal.narrow{max-width:520px}
+.modal h1{font-size:24px;font-weight:700}
+.sec{background:#fff;border-radius:22px;padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+.sec h3{font-size:15px;font-weight:600}
+.fields{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--grey-d)}
+.in{padding:11px 14px;border:none;border-radius:14px;background:#F3F1FA;font-size:14px;font-weight:500;color:var(--ink)}
+textarea.in{resize:vertical;min-height:76px;font-weight:400;width:100%}
+.seg{display:flex;gap:4px;padding:4px;background:#F3F1FA;border-radius:99px;font-size:14px;flex-wrap:wrap}
+.seg button{padding:8px 16px;border:none;border-radius:99px;background:none;color:var(--grey-d)}
+.seg button.on{background:var(--ink);color:#fff;font-weight:600}
+.picks{display:flex;flex-wrap:wrap;gap:8px}
+.pick{display:inline-flex;align-items:center;gap:6px;padding:6px 8px 6px 14px;border-radius:99px;background:var(--v);color:#fff;font-size:13px;font-weight:500}
+.pick button{border:none;background:none;color:#fff;font-size:16px;line-height:1;padding:0 4px}
+.results{max-height:220px;overflow:auto;display:flex;flex-direction:column;gap:4px}
+.res{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;border:none;border-radius:12px;background:#F8F7FC;text-align:left;font-size:13px}
+.res:hover{background:var(--v-l)}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+/* student view */
+.sv{position:fixed;inset:0;z-index:30;overflow:auto;background:linear-gradient(180deg,#E4DEFB 0,#EEECF8 280px);padding:28px}
+.sv .exit{position:fixed;top:16px;right:16px;padding:8px 14px;border-radius:99px;border:none;background:rgba(255,255,255,.75);font-size:12px;color:var(--mute)}
+.svitem span:last-child{white-space:nowrap}.svitem{padding:8px 12px;border-radius:12px;font-size:13px;display:flex;justify-content:space-between;gap:8px}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;font-weight:600}
+.legend span{padding:5px 12px;border-radius:99px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;font-size:14px;z-index:40}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const SEED_DATA={"F":[["Number","Types of Numbers","Integers, primes, squares, cubes, factors, multiples, reciprocals","1-3"],["Number","Place Value","Place value including decimals; × and ÷ by 10, 100, 1000","1-3"],["Number","Addition and Subtraction","Written methods, negative numbers","1-3"],["Number","BIDMAS / BODMAS","Order of operations, including spotting mistakes in someone else's working","1-3"],["Number","Decimals","All four operations with decimals, without a calculator","1-3"],["Number","Long Division","Written method, including remainders in context","1-3"],["Number","Long Multiplication","Written method (grid or column)","1-3"],["Number","Prime Factors, LCM, HCF","Product of prime factors in index form, Venn method for HCF/LCM, word problems","4-5"],["Number","Fractions","All four operations, mixed numbers, fractions of amounts, one amount as a fraction of another","1-3"],["Number","Fractions, Decimals and Percentages","Converting between all three, ordering them","1-3"],["Number","Rounding Numbers","Decimal places and significant figures","1-3"],["Number","Ordering Numbers","Integers, decimals, negatives; the < > ≤ ≥ symbols","1-3"],["Number","Fractions to Recurring Decimals","Fraction → decimal, recognising recurring decimals and dot notation","6-7"],["Number","Time","12/24 hour, timetables, time calculations","1-3"],["Number","Estimating","Round to 1 s.f. to estimate; say if it is an over- or underestimate","4-5"],["Number","Estimating Square Roots (between two whole numbers)","Which two whole numbers a root lies between (e.g. √50 is between 7 and 8)","6-7"],["Number","Error Interval","Error intervals from rounding and truncation, written as an inequality","4-5"],["Number","Bounds of a Rounded Number","Bounds of a single rounded value (same idea as error intervals)","6-7"],["Number","Standard Form","Converting, ordering, calculating with and without a calculator","4-5"],["Number","Calculating Tips","Calculator skills: brackets, powers, roots, fraction button, writing all figures on display","1-3"],["Algebra","Collecting Like Terms","Simplifying expressions","1-3"],["Algebra","Powers and Roots","Squares, cubes, square and cube roots, powers of 2, 3, 4, 5","4-5"],["Algebra","Rules of Indices (Negative Powers)","Multiplying/dividing powers, power of a power, zero and negative indices","4-5"],["Algebra","Expanding Single Brackets","Expand and simplify","1-3"],["Algebra","Expanding Double Brackets","Expand and simplify, including squaring a bracket","4-5"],["Algebra","Factorising into Single Brackets","Highest common factor, including letters","4-5"],["Algebra","Forming Expressions, Equations and Formulae","Writing expressions/equations from words and shapes (perimeter, angles)","1-3"],["Algebra","Solving Equations","Linear equations, unknowns on both sides, brackets, fractions","4-5"],["Algebra","Substitution","Substituting into expressions and formulae, including negatives","4-5"],["Algebra","Rearranging Formulas","Changing the subject (subject appears once)","4-5"],["Algebra","Factorising Quadratics a=1","x² + bx + c","4-5"],["Algebra","Solving Quadratics by Factorising","Solving x² + bx + c = 0 by factorising","4-5"],["Algebra","The Difference of Two Squares","x² − a² = (x + a)(x − a)","6-7"],["Algebra","Sequences and Nth Term","Term-to-term rules, nth term of linear sequences, \"is 100 in the sequence?\", Fibonacci-type, triangular/square/cube numbers","4-5"],["Algebra","Simple Geometric Sequences","Simple geometric sequences (×2, ×3, ×0.5), finding next terms","6-7"],["Algebra","Recognising Quadratic Sequences","Recognise a quadratic sequence and continue it","6-7"],["Algebra","Inequalities on a Number Line","Showing and reading inequalities (open/closed circles), listing integers","4-5"],["Algebra","Solving Inequalities","Linear inequalities, including on both sides","4-5"],["Algebra","Simultaneous Equations (Linear)","Elimination and substitution, forming them from word problems","4-5"],["Algebra","Proof (Foundation)","Showing expressions are equivalent, using odd/even numbers, counter-examples","4-5"],["Algebra","Function Machines","Inputs/outputs, working backwards","4-5"],["Algebra","Simple Functions (input → output)","Simple expressions as functions with inputs and outputs","6-7"],["Algebra","GCSE Maths Equations","Mixed equation practice","1-3"],["Graphs","Gradients of Straight Line Graphs","Gradient from a graph or two points, gradient as a rate of change","4-5"],["Graphs","y = mx + c","Gradient and intercept, equation of a line through two points","4-5"],["Graphs","Coordinates","All four quadrants, midpoints","4-5"],["Graphs","Midpoints","Midpoint of a line segment","4-5"],["Graphs","Drawing Straight Line Graphs","Table of values, plotting, horizontal/vertical lines","1-3"],["Graphs","Parallel Lines","Parallel lines have the same gradient","4-5"],["Graphs","Quadratic, Cubic and Reciprocal Graphs","Table of values, plotting, recognising shapes of y = x², y = x³, y = 1/x","4-5"],["Graphs","Turning Points of Quadratic Graphs (Foundation)","Reading roots, y-intercept and turning point from a graph","4-5"],["Graphs","Solving Simultaneous Equations with Graphs (Linear)","Where two straight lines cross","4-5"],["Graphs","Distance-Time Graphs","Reading, drawing, speed from the gradient","4-5"],["Graphs","Velocity-Time Graphs (reading and acceleration)","Reading the graph, acceleration as the gradient of straight lines","6-7"],["Graphs","Real-Life Graphs (Foundation)","Interpreting real-life graphs, gradient as a rate","4-5"],["Graphs","Line Graphs","Time series, reading and drawing","4-5"],["Ratio","Ratio (Foundation)","Simplifying, sharing, 1 : n, ratio to fractions, problems","4-5"],["Ratio","Combining Ratios and Ratio/Fraction Problems","Combining ratios, ratio and fraction problems","6-7"],["Ratio","Direct and Inverse Proportion (Foundation)","Recipes, best value, unitary method, inverse proportion (workers/days)","4-5"],["Ratio","Proportion Equations y = kx","y = kx and its straight-line graph","6-7"],["Ratio","Percentages","Percentage of amounts, increase/decrease, multipliers, one amount as a % of another, % change","1-3"],["Ratio","Reverse Percentages","Finding the original amount","4-5"],["Ratio","Money","Bills, wages, profit, VAT, interest, exchange rates","1-3"],["Ratio","Compound Growth and Decay","Compound interest and depreciation with multipliers","4-5"],["Ratio","Units and Conversions","Length, mass, capacity, time, area and volume units, compound units","4-5"],["Ratio","Conversion Graphs","Reading and using conversion graphs","4-5"],["Ratio","Best Buys","Comparing value for money","4-5"],["Ratio","Density Mass Volume","Formula triangle, rearranging, units","4-5"],["Ratio","Speed Distance Time","Formula triangle, average speed, unit conversions","4-5"],["Ratio","Pressure Force Area","Formula triangle, rearranging","4-5"],["Geometry","Angle Basics","Angle facts, measuring and drawing angles, types of angle","1-3"],["Geometry","Geometry Problems","Multi-step angle problems with reasons","1-3"],["Geometry","Corresponding and Alternate Angles","Parallel line angle rules, giving reasons","4-5"],["Geometry","2D Shapes and Quadrilaterals","Properties of triangles and quadrilaterals","1-3"],["Geometry","Interior and Exterior Angles","Polygon angle sums, regular polygons","4-5"],["Geometry","Symmetry","Lines of symmetry, rotational symmetry","1-3"],["Geometry","Areas of Shapes (Foundation)","Rectangle, triangle, parallelogram, trapezium, compound shapes","4-5"],["Geometry","Circles","Parts of a circle, circumference, area, answers in terms of π, semicircles","4-5"],["Geometry","Perimeter","Perimeter of shapes, including compound shapes","4-5"],["Geometry","Arc Length and Sector Area","Arc length and sector area","4-5"],["Geometry","Congruent Shapes","Recognising congruent shapes, congruence conditions (SSS, SAS, ASA, RHS)","4-5"],["Geometry","Similar Shapes (Foundation)","Scale factor, missing lengths in similar shapes","4-5"],["Geometry","Transformations","Reflect, rotate, translate, enlarge (including fractional scale factors); describing them fully","4-5"],["Geometry","3D Shapes, Faces, Edges and Vertices","Names and properties, nets","1-3"],["Geometry","Volume of 3D Shapes","Cuboids, prisms, cylinders, cones, pyramids, spheres (formula given), composite solids","4-5"],["Geometry","Surface Area of 3D Shapes","Cuboids, prisms, cylinders, cones and spheres (formula given)","4-5"],["Geometry","Frustums","Volume as big cone − small cone when the measurements are given","6-7"],["Geometry","Projections, Plans and Elevations","Drawing and reading plans and elevations","1-3"],["Geometry","Scale Drawings","Scales, maps, accurate scale drawings","4-5"],["Geometry","Loci and Construction","Perpendicular bisector, angle bisector, triangles, loci problems","4-5"],["Geometry","Bearings","Measuring, drawing, back bearings","4-5"],["Trigonometry","Pythagoras","Finding the hypotenuse and shorter sides, in context, distance between two points","4-5"],["Trigonometry","Trigonometry","SOH CAH TOA for missing sides and angles in right-angled triangles","4-5"],["Trigonometry","Trigonometry Common Values","Exact values of sin, cos, tan for 0°, 30°, 45°, 60°, 90°","4-5"],["Trigonometry","Column Vectors","Column vectors, adding, subtracting, multiplying by a number, translations","4-5"],["Trigonometry","Vectors on Diagrams","Vectors on diagrams: adding, subtracting, multiplying by a number","6-7"],["Probability","Probability Basics & Listing Outcomes","Probability scale, P(not A) = 1 − P(A), listing outcomes systematically","1-3"],["Probability","Listing Combinations","Listing combinations systematically (e.g. 3 starters × 4 mains = 12)","6-7"],["Probability","Frequency Trees","Completing and using frequency trees","4-5"],["Probability","Probability and Tree Diagrams","Independent events, AND = ×, OR = +","4-5"],["Probability","Tree Diagrams Without Replacement","Dependent events: \"without replacement\" tree diagrams","8-9"],["Probability","Two-Way Tables","Completing and using two-way tables, probabilities from them","4-5"],["Probability","Relative Frequency","Relative frequency, expected outcomes, fairness","4-5"],["Probability","Venn Diagrams (Foundation)","Completing Venn diagrams, probabilities from them","4-5"],["Probability","Set Notation","ξ, A ∩ B, A ∪ B, A′ and listing sets","4-5"],["Statistics","Types of Data","Discrete/continuous, qualitative/quantitative, primary/secondary","1-3"],["Statistics","Mean, Median, Mode and Range","From lists and frequency tables, missing values, comparing data","4-5"],["Statistics","Data Sampling","Populations and samples, bias, limitations of sampling","1-3"],["Statistics","Pictographs","Reading and drawing pictograms with a key","1-3"],["Statistics","Capture-Recapture","Estimating a population using proportion","6-7"],["Statistics","Stem and Leaf","Drawing (with key) and finding averages from them","1-3"],["Statistics","Frequency Tables","Averages from frequency tables","4-5"],["Statistics","Grouped Frequency Tables","Modal class, class containing the median","4-5"],["Statistics","Estimating the Mean","Midpoints × frequency method, why it is an estimate","4-5"],["Statistics","Frequency Polygon","Plotting at midpoints, comparing","4-5"],["Statistics","Bar Graphs","Bar charts, dual and composite bar charts","1-3"],["Statistics","Scatter Graphs","Correlation, line of best fit, estimating, outliers, interpolation vs extrapolation","1-3"],["Statistics","Pie Charts","Drawing and interpreting pie charts","4-5"]],"H":[["Number","Types of Numbers","","1-3"],["Number","Place Value","","1-3"],["Number","Addition and Subtraction","","1-3"],["Number","BIDMAS / BODMAS","","1-3"],["Number","Decimals","","1-3"],["Number","Long Division","","1-3"],["Number","Long Multiplication","","1-3"],["Number","Prime Factors LCM, HCF","","4-5"],["Number","Fractions","","1-3"],["Number","Fractions, Decimals and Percentages","","1-3"],["Number","Rounding Numbers","","1-3"],["Number","Ordering Numbers","","1-3"],["Number","Fractions and Recurring Decimals","","6-7"],["Number","Time","","1-3"],["Number","Estimating","","4-5"],["Number","Estimating Square Roots","","6-7"],["Number","Error Interval","","4-5"],["Number","Upper and Lower bounds","","6-7"],["Number","Standard Form","","4-5"],["Number","Calculating Tips","","1-3"],["Algebra","Collecting Like Terms","","1-3"],["Algebra","Powers and Roots","","4-5"],["Algebra","Rules of Indices (Negative Powers)","","4-5"],["Algebra","Rules of Indices (Fractional Powers)","","6-7"],["Algebra","Expanding Single Brackets","","1-3"],["Algebra","Expanding Double Brackets","","4-5"],["Algebra","Expanding Triple Brackets","","6-7"],["Algebra","Factorising into Single Brackets","","4-5"],["Algebra","Surds - The Basics","","6-7"],["Algebra","Surds - Rationalise and Harder Surds","","8-9"],["Algebra","Forming Expressions, Equations, and Formulae","","1-3"],["Algebra","Solving Equations","","4-5"],["Algebra","Substitution","","4-5"],["Algebra","Rearranging Formulas","","4-5"],["Algebra","Rearranging Formulae (Subject Appears Twice)","","6-7"],["Algebra","Factorising Quadratics a=1","","4-5"],["Algebra","Factorising Quadratics (a bigger than 1)","","6-7"],["Algebra","Solving Quadratics by Factorising","","4-5"],["Algebra","Solving Quadratics by Factorising (a greater than 1)","","6-7"],["Algebra","The Quadratic Formula","","6-7"],["Algebra","The Difference of Two Squares","","6-7"],["Algebra","Completing the Square (a=1)","","6-7"],["Algebra","Completing the Square (a>1)","","8-9"],["Algebra","Algebraic Fractions","","6-7"],["Algebra","Sequences and Nth Term","","4-5"],["Algebra","Geometric Sequences Involving Surds","","6-7"],["Algebra","Quadratic Sequences","","6-7"],["Algebra","Inequalities on a Number Line","","4-5"],["Algebra","Solving Inequalities","","4-5"],["Algebra","Quadratic Inequalities","","8-9"],["Algebra","Graphical Inequalities","","6-7"],["Algebra","Iterative Methods","","6-7"],["Algebra","Simultaneous Equations (Linear)","","4-5"],["Algebra","Simultaneous Equations (Non-Linear)","","6-7"],["Algebra","Proof (Foundation)","","4-5"],["Algebra","Proof (Higher)","","6-7"],["Algebra","Function Machines","","4-5"],["Algebra","Functions","","6-7"],["Algebra","Functions (Composite and Inverse)","","8-9"],["Graphs","Gradients of Straight Line Graphs","","4-5"],["Graphs","y=mx+c","","4-5"],["Graphs","Coordinates","","4-5"],["Graphs","Coordinates and Ratios","","6-7"],["Graphs","Drawing Straight Line Graphs","","1-3"],["Graphs","Parallel Lines","","4-5"],["Graphs","Perpendicular Lines","","6-7"],["Graphs","Quadratic, Cubic and Reciprocal Graphs","","4-5"],["Graphs","Exponential Graphs","","6-7"],["Graphs","Turning Points of Quadratic Graphs (Foundation)","","4-5"],["Graphs","Turning Points of Quadratic Graphs (Higher)","","8-9"],["Graphs","Circle Graphs and Tangents","","8-9"],["Graphs","Sin Cos and Tan Graphs","","6-7"],["Graphs","Solving Simultaneous Equations with Graphs (Linear)","","4-5"],["Graphs","Solving Simultaneous Equations with Graphs (Non-Linear)","","6-7"],["Graphs","Graph Transformations","","6-7"],["Graphs","Distance-Time Graphs","","4-5"],["Graphs","Velocity-Time Graphs","","6-7"],["Graphs","Real-Life Graphs (Foundation)","","4-5"],["Graphs","Real-Life Graphs (Higher)","","6-7"],["Graphs","Area Under a Graph","","8-9"],["Graphs","Line Graphs","","4-5"],["Ratio","Ratio (Foundation)","","4-5"],["Ratio","Ratio (Higher)","","6-7"],["Ratio","Direct and Inverse Proportion (Foundation)","","4-5"],["Ratio","Direct and Inverse Proportion (Higher)","","6-7"],["Ratio","Percentages","","1-3"],["Ratio","Reverse Percentages","","4-5"],["Ratio","Money","","1-3"],["Ratio","Compound Growth and Decay","","4-5"],["Ratio","Units and Conversions","","4-5"],["Ratio","Conversion Graphs","","4-5"],["Ratio","Best Buys","","4-5"],["Ratio","Density Mass Volume","","4-5"],["Ratio","Speed Distance Time","","4-5"],["Ratio","Pressure Force Area","","4-5"],["Geometry","Angle Basics","","1-3"],["Geometry","Geometry Problems","","1-3"],["Geometry","Corresponding Angles and Alternate Angles","","4-5"],["Geometry","2D Shapes and Quadrilaterals","","1-3"],["Geometry","Interior and Exterior Angles","","4-5"],["Geometry","Symmetry","","1-3"],["Geometry","Areas of Shapes (Foundation)","","4-5"],["Geometry","Areas of Shapes (Higher)","","6-7"],["Geometry","Circles","","4-5"],["Geometry","Perimeter","","4-5"],["Geometry","Circle Theorems","","6-7"],["Geometry","Circle Sector, Segments and Arcs","","4-5"],["Geometry","Congruent Shapes","","4-5"],["Geometry","Similar Shapes (Foundation)","","4-5"],["Geometry","Similar Shapes (Area and Volume)","","6-7"],["Geometry","Transformations","","4-5"],["Geometry","Negative Enlargements","","6-7"],["Geometry","Combinations of Transformations","","6-7"],["Geometry","Invariant Points","","6-7"],["Geometry","3D Shapes, Faces, Edges and Vertices","","1-3"],["Geometry","Volume of 3D Shapes","","4-5"],["Geometry","Surface Area of 3D Shapes","","4-5"],["Geometry","Frustums","","6-7"],["Geometry","Projections, Plans and Elevations","","1-3"],["Geometry","Scale Drawings","","4-5"],["Geometry","Loci and Construction","","4-5"],["Geometry","Bearings","","4-5"],["Trigonometry","Pythagoras","","4-5"],["Trigonometry","Trigonometry","","4-5"],["Trigonometry","Trigonometry Common Values","","4-5"],["Trigonometry","Sine Rule","","6-7"],["Trigonometry","Cosine Rule","","6-7"],["Trigonometry","3D Pythagoras and Trigonometry","","6-7"],["Trigonometry","Column Vectors","","4-5"],["Trigonometry","Vectors","","6-7"],["Probability","Probability Basics & Listing Outcomes","","1-3"],["Probability","Product Rule","","6-7"],["Probability","Frequency Trees","","4-5"],["Probability","Probability and Tree Diagrams","","4-5"],["Probability","Probability and Tree Diagrams (Conditional Probability)","","8-9"],["Probability","Two-Way Tables","","4-5"],["Probability","Two-Way Tables (Conditional Probability)","","8-9"],["Probability","Relative Frequency","","4-5"],["Probability","Venn Diagrams (Foundation)","","4-5"],["Probability","Venn Diagrams (Higher)","","6-7"],["Probability","Set Notation","","4-5"],["Probability","Set Notation For Inequalities","","6-7"],["Statistics","Types of Data","","1-3"],["Statistics","Mean, Median, Mode and Range","","4-5"],["Statistics","Data Sampling","","1-3"],["Statistics","Pictographs","","1-3"],["Statistics","Capture-Recapture","","6-7"],["Statistics","Stem and Leaf","","1-3"],["Statistics","Frequency Tables","","4-5"],["Statistics","Grouped Frequency Tables","","4-5"],["Statistics","Estimating the Mean","","4-5"],["Statistics","Box Plots","","6-7"],["Statistics","Cumulative Frequency","","6-7"],["Statistics","Histograms","","6-7"],["Statistics","Frequency Polygon","","4-5"],["Statistics","Bar Graphs","","1-3"],["Statistics","Scatter Graphs","","1-3"]]};
+
+const KEY='tuition-app-v1';
+const SECS=['Number','Algebra','Graphs','Ratio','Geometry','Trigonometry','Probability','Statistics'];
+const ST={n:'Not done',g:'Need to go over',d:'Done'};
+const WHO={a:'Alone',m:'With me',b:'Both'};
+const AVC=[['#E4DEFB','#3F31A3'],['#D7EEE6','#1E6B4E'],['#FBEFC4','#7A5A00'],['#DCE8FB','#234C9A'],['#FBE0D4','#7A4430']];
+const RINGC=['#6D5DD3','#3FA37E','#4A7FE0','#E0A526'];
+const BARC=['#E4DEFB','#DCE8FB','#D7EEE6','#FBEFC4','#FBE0D4'];
+const SERIES={Edexcel:['June 2017','June 2018','June 2019','June 2022','June 2023','June 2024','June 2025','Nov 2017','Nov 2018','Nov 2019','Nov 2020','Nov 2021','Nov 2022','Nov 2023','Nov 2024']};
+const TOPICS={F:SEED_DATA.F.map(([s,n,desc,g])=>({s,n,desc,g})),H:SEED_DATA.H.map(([s,n,desc,g])=>({s,n,desc,g}))};
+const uid=()=>Math.random().toString(36).slice(2,10);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const todayISO=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const fmt=(s,o={weekday:'short',day:'numeric',month:'short'})=>s?pd(s).toLocaleDateString('en-GB',o):'';
+const fmtY=s=>fmt(s,{day:'numeric',month:'short',year:'numeric'});
+const daysTo=s=>Math.round((pd(s)-pd(todayISO()))/864e5);
+const money=n=>'£'+(Math.round(n*100)/100).toFixed(n%1?2:0);
+
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
+if(!S||!S.students)S={students:[]};
+const UI={sid:S.students[0]?.id,tab:'overview',page:'student',modal:null,filter:'all',sv:false};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Could not save – browser storage is full or blocked')}}
+const cur=()=>S.students.find(s=>s.id===UI.sid);
+const topicList=s=>s.tier?[...TOPICS[s.tier],...s.custom.map(c=>({s:c.s,n:c.n,desc:'',g:c.g||'',custom:true}))]:[];
+const statusOf=(s,n)=>s.topics[n]||'n';
+function avatar(s,size){const i=S.students.indexOf(s)%AVC.length;const [b,c]=AVC[i<0?0:i];return `<span class="av" style="background:${b};color:${c}">${esc((s.name||'?')[0].toUpperCase())}</span>`}
+function toast(t){const el=document.createElement('div');el.className='toast';el.textContent=t;document.body.appendChild(el);setTimeout(()=>el.remove(),2200)}
+
+function ring(pct,label,color,size=56,track='#EEECF8',text='#1B1A2E',fs=13){const r=26,c=2*Math.PI*r,len=Math.max(0,Math.min(1,pct))*c;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" role="img" aria-label="${esc(label)}"><circle cx="32" cy="32" r="${r}" fill="none" stroke="${track}" stroke-width="7"/>${len>0?`<circle cx="32" cy="32" r="${r}" fill="none" stroke="${color}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${len.toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 32 32)"/>`:''}<text x="32" y="${32+fs*0.36}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${text}" font-family="Poppins,sans-serif">${esc(label)}</text></svg>`}
+
+function stats(s){const L=topicList(s);const c={n:0,g:0,d:0,hard:0};L.forEach(t=>{c[statusOf(s,t.n)]++;if(s.flags[t.n]?.hard)c.hard++});
+  const bySec=SECS.map(sec=>{const ts=L.filter(t=>t.s===sec);return{sec,total:ts.length,done:ts.filter(t=>statusOf(s,t.n)==='d').length}}).filter(x=>x.total);
+  return{total:L.length,...c,bySec}}
+function results(s){
+  const out=[];Object.entries(s.papers).forEach(([k,p])=>{if(p.mark!==''&&p.mark!=null&&!p.unfinished){const [ser,n]=k.split('|');const [mo,yr]=ser.split(' ');out.push({date:p.date||'',label:mo[0]+yr.slice(2)+' P'+n,mark:+p.mark,outOf:+p.outOf||80,kind:'paper'})}});
+  s.mocks.forEach(m=>{if(m.mark!==''&&m.mark!=null)out.push({date:m.date||'',label:m.name,mark:+m.mark,outOf:+m.outOf||80,kind:'mock'})});
+  return out.sort((a,b)=>a.date.localeCompare(b.date))}
+function lessonsSorted(s){return [...s.lessons].sort((a,b)=>b.date.localeCompare(a.date))}
+function lessonCharge(s,l){return l.status==='done'?(+s.rate||0)*(+l.hours||1):0}
+function payInfo(s){const done=s.lessons.filter(l=>l.status==='done');const unpaid=done.filter(l=>!l.paid);return{done:done.length,paid:done.length-unpaid.length,unpaid,owed:unpaid.reduce((a,l)=>a+lessonCharge(s,l),0)}}
+function upcoming(s){return s.dates.filter(d=>d.date&&daysTo(d.date)>=0).sort((a,b)=>a.date.localeCompare(b.date))}
+
+/* ---------- render ---------- */
+function render(){
+  const app=document.getElementById('app');
+  const s=cur();
+  app.innerHTML=`<div class="layout">${renderNav()}<main>${UI.page==='settings'?renderSettings():s?renderStudent(s):`<div class="card" style="display:flex;flex-direction:column;gap:12px;max-width:640px"><h2>No students yet</h2><p class="muted" style="margin:0">Add a student with the button on the left, or load your starting data in Settings.</p><button class="btn dark" style="align-self:flex-start" data-a="settings">Go to Settings</button></div>`}</main></div>${UI.modal?renderModal():''}${UI.sv&&s?renderSV(s):''}`;
+  if(UI.modal&&UI.modal.type==='lesson')drawPicker();
+}
+function renderNav(){return `<nav class="side" aria-label="Students">
+  <div class="brand"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M7 9v5c0 1.5 2.5 3 5 3s5-1.5 5-3V9"/></svg></i>Tuition</div>
+  <div class="navlabel">Students</div>
+  ${S.students.map(s=>`<button class="stu ${UI.page==='student'&&s.id===UI.sid?'on':''}" data-a="pick" data-id="${s.id}">${avatar(s)}${esc(s.name)}<small>${s.year?'Y'+esc(s.year):''}</small></button>`).join('')}
+  <button class="addstu" data-a="addStudent">+ Add student</button>
+  <button class="navfoot ${UI.page==='settings'?'on':''}" data-a="settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Settings</button>
+</nav>`}
+function renderStudent(s){
+  const tierName={F:'Foundation',H:'Higher'}[s.tier];
+  const tabs=[['overview','Overview'],['lessons','Lessons'],['topics','Topics'],['papers','Past papers'],['notes','Notes'],['payments','Payments']];
+  return `<div class="head"><div class="who">${avatar(s).replace('class="av"','class="av"')}<div><h1>${esc(s.name)}</h1><div class="chips">
+    ${s.year?`<span class="chip" style="background:var(--v-l);color:var(--v-d)">Year ${esc(s.year)}</span>`:''}
+    ${tierName?`<span class="chip" style="background:var(--mint);color:var(--mint-d)">${tierName}</span>`:`<span class="chip">Tier not set</span>`}
+    <span class="chip" style="background:var(--sky);color:var(--sky-d)">${esc(s.board)}</span>
+    ${s.slot?`<span class="chip">${esc(s.slot)}</span>`:''}${s.school?`<span class="chip">${esc(s.school)}</span>`:''}
+    <span class="chip">${money(+s.rate||0)} / hour</span></div></div></div>
+    <div class="btns"><button class="btn" data-a="editStudent">Edit details</button><button class="btn" data-a="studentView">Student view</button><button class="btn dark" data-a="logLesson">+ Log lesson</button></div></div>
+  <div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" class="tab ${UI.tab===k?'on':''}" data-a="tab" data-k="${k}">${l}</button>`).join('')}</div>
+  ${({overview:tOverview,lessons:tLessons,topics:tTopics,papers:tPapers,notes:tNotes,payments:tPayments})[UI.tab](s)}`;
+}
+function marksChart(s,max=10){const r=results(s).slice(-max);if(!r.length)return `<div class="empty">No marks yet. Add a past paper or mock mark and it shows here.</div>`;
+  return `<div class="bars">${r.map((x,i)=>{const h=Math.max(8,Math.round(x.mark/x.outOf*140));const last=i===r.length-1;const col=x.kind==='mock'?'#1B1A2E':last?'#6D5DD3':BARC[i%BARC.length];
+    return `<div class="bar" title="${esc(x.label)} ${fmtY(x.date)}"><span class="val" style="${last?'background:#6D5DD3':''}">${x.mark}</span><div class="col" style="height:${h}px;background:${col}"></div><span class="x">${esc(x.label)}</span></div>`}).join('')}</div>`}
+function tOverview(s){
+  const st=stats(s),up=upcoming(s),pay=payInfo(s),res=results(s),last=res[res.length-1],prev=res[res.length-2];
+  const ll=lessonsSorted(s).find(l=>l.status==='done');
+  const pinned=s.notes.filter(n=>n.pinned).sort((a,b)=>b.date.localeCompare(a.date));
+  const pct=st.total?st.d/st.total:0;
+  let revisit='';
+  if(s.revision){const L=topicList(s).filter(t=>statusOf(s,t.n)==='d').map(t=>({...t,last:s.covered[t.n]||''})).sort((a,b)=>a.last.localeCompare(b.last)).slice(0,10);
+    revisit=`<section class="card" style="display:flex;flex-direction:column;gap:10px"><div class="row"><h2>Due a revisit</h2><span class="small muted">Revision mode is on · longest since covered first</span></div>
+    ${L.length?`<div class="lessons">${L.map(t=>`<div class="lrow"><div style="min-width:0"><b>${esc(t.n)}</b><span class="s">${t.last?'Last covered '+fmt(t.last):'Not logged in a lesson yet'}</span></div></div>`).join('')}</div>`:`<div class="empty">Nothing marked Done yet.</div>`}</section>`}
+  return `<div class="grid g-tiles">
+    <section class="tile t-v" style="flex-direction:row;align-items:center;gap:14px">${ring(pct,Math.round(pct*100)+'%','#6D5DD3',64,'#fff')}<div><div class="lab">Topics done</div><div class="big">${st.d}<span> / ${st.total}</span></div></div></section>
+    <section class="tile t-s"><div class="lab">Goal</div><div class="big">${esc(s.goal)||'–'}</div><div class="sub">Currently: ${esc(s.current)||'not set'}</div></section>
+    <section class="tile t-m"><div class="lab">Latest mark</div>${last?`<div class="big">${last.mark}<span> / ${last.outOf}</span></div><div class="sub">${esc(last.label)}${prev?` · ${last.mark-prev.mark>=0?'▲':'▼'} ${Math.abs(last.mark-prev.mark)} on the one before`:''}</div>`:`<div class="big">–</div><div class="sub">No marks yet</div>`}</section>
+    <section class="tile t-b"><div class="lab">${up[0]?esc(up[0].label)+' · '+fmt(up[0].date,{day:'numeric',month:'short'}):'Next date'}</div>${up[0]?`<div class="big">${daysTo(up[0].date)}<span> days</span></div>${up[1]?`<div class="sub">${esc(up[1].label)} in ${daysTo(up[1].date)} days</div>`:''}`:`<div class="big">–</div><div class="sub">No dates added</div>`}</section>
+    <section class="tile t-p"><div class="lab">Unpaid</div><div class="big">${pay.unpaid.length}<span> lesson${pay.unpaid.length===1?'':'s'}</span></div><div class="sub">${pay.unpaid.length?money(pay.owed)+' owed':'All paid'}</div></section>
+  </div>
+  <div class="grid g-2">
+    <section class="card next" style="display:flex;flex-direction:column;gap:10px"><span class="pill-lab">${ll?'From last lesson · '+fmt(ll.date):'Next lesson'}</span>
+      ${ll&&(ll.next||ll.homework)?`<div style="font-size:18px;font-weight:600;line-height:1.4;white-space:pre-wrap">${esc(ll.next)||'No next-lesson note'}</div>${ll.homework?`<div style="font-size:14px;opacity:.92">Homework set: ${esc(ll.homework)}</div>`:''}`:`<div style="font-size:16px;opacity:.95">${ll?'No next-lesson note on the last lesson.':'Log a lesson and what you said about next time shows here.'}</div>`}</section>
+    <section class="card" style="display:flex;flex-direction:column;gap:10px">${pinned.length?pinned.map(n=>`<div class="row"><span class="small muted" style="font-weight:600">Pinned note · ${fmt(n.date,{day:'numeric',month:'short'})}</span><button class="btn ghost sm" data-a="pin" data-id="${n.id}">Unpin</button></div><div style="line-height:1.55;white-space:pre-wrap">${esc(n.text)}</div>`).join('<hr style="border:none;border-top:1px solid var(--line);width:100%">'):`<div class="row"><span class="small muted" style="font-weight:600">Pinned note</span><button class="btn ghost sm" data-a="addNote">+ Add note</button></div><div class="empty">Pin a note from the Notes tab and it stays here.</div>`}</section>
+  </div>
+  ${revisit}
+  <div class="grid g-2">
+    <section class="card" style="display:flex;flex-direction:column;gap:14px"><div class="row"><h2>Marks</h2><span class="small muted">Past papers and mocks · dark bars are mocks</span></div>${marksChart(s)}</section>
+    <section class="card" style="display:flex;flex-direction:column;gap:14px"><h2>Topics by section</h2>${st.bySec.length?`<div class="rings">${st.bySec.map((b,i)=>`<div>${ring(b.total?b.done/b.total:0,b.done+'/'+b.total,RINGC[i%4])}<div>${b.sec==='Trigonometry'?'Trig':b.sec}</div></div>`).join('')}</div>`:`<div class="empty">Set her tier in Edit details to load the topic list.</div>`}</section>
+  </div>
+  <section class="card" style="display:flex;flex-direction:column;gap:10px"><div class="row"><h2>Recent lessons</h2><button class="link" data-a="tab" data-k="lessons">See all</button></div>${lessonTiles(s,4)}</section>`;
+}
+function lessonTiles(s,n){const L=lessonsSorted(s).slice(0,n);if(!L.length)return `<div class="empty">No lessons logged yet.</div>`;
+  return `<div class="lessons">${L.map(l=>{const [b,c]=l.status==='done'?(l.paid?['#D7EEE6','#1E6B4E']:['#FBE0D4','#7A4430']):['#ECEAF2','#5F5C78'];
+    const title=l.status!=='done'?(l.status==='cancelled'?'Cancelled':'Holiday'):l.paper?`${l.paper.series} P${l.paper.n} (${WHO[l.paper.who]?.toLowerCase()||''})`:(l.topics[0]||'Lesson');
+    const sub=l.status!=='done'?'No lesson':[l.paper?l.topics.join(', '):l.topics.slice(1).join(', '),l.paid?'Paid':'Unpaid'].filter(Boolean).join(' · ');
+    return `<button class="lrow" data-a="editLesson" data-id="${l.id}"><span class="d" style="background:${b};color:${c}">${pd(l.date).getDate()}<small>${fmt(l.date,{month:'short'})}</small></span><div style="min-width:0"><b>${esc(title)}</b><span class="s">${esc(sub)}</span></div></button>`}).join('')}</div>`}
+function tLessons(s){const L=lessonsSorted(s);
+  return `<section class="card" style="display:flex;flex-direction:column;gap:6px"><div class="row" style="margin-bottom:6px"><h2>All lessons</h2><button class="btn dark sm" data-a="logLesson">+ Log lesson</button></div>
+  ${L.length?`<div class="list">${L.map(l=>`<div class="li"><div style="min-width:0"><b style="font-weight:600">${fmt(l.date)}</b> ${l.status!=='done'?`<span class="muted">· ${l.status==='cancelled'?'Cancelled':'Holiday'}</span>`:`· ${l.hours||1}h${l.topics.length?' · '+esc(l.topics.join(', ')):''}${l.paper?` · ${esc(l.paper.series)} P${l.paper.n} (${WHO[l.paper.who]})${l.paper.mark!==''&&l.paper.mark!=null?' '+l.paper.mark+'/80':''}`:''}`}
+    ${l.homework?`<div class="small muted">Homework: ${esc(l.homework)}</div>`:''}${l.next?`<div class="small muted">Next lesson: ${esc(l.next)}</div>`:''}</div>
+    <div class="btns" style="flex-shrink:0">${l.status==='done'?`<span class="small" style="font-weight:600;color:${l.paid?'var(--mint-d)':'var(--peach-d)'}">${l.paid?'Paid':'Unpaid'}</span>`:''}<button class="btn ghost sm" data-a="editLesson" data-id="${l.id}">Edit</button></div></div>`).join('')}</div>`:`<div class="empty">No lessons logged yet.</div>`}</section>`}
+function tTopics(s){
+  if(!s.tier)return `<section class="card"><h2>No topic list yet</h2><p class="muted">Choose Foundation or Higher in Edit details and her topic list appears here.</p><button class="btn dark" data-a="editStudent">Edit details</button></section>`;
+  const st=stats(s),F=UI.filter;
+  const show=t=>F==='all'||(F==='hard'?s.flags[t.n]?.hard:F==='school'?s.flags[t.n]?.school:statusOf(s,t.n)===F);
+  const L=topicList(s);
+  return `<div class="row" style="flex-wrap:wrap"><div class="filters">${[['all','All'],['n','Not done'],['g','Need to go over'],['d','Done'],['hard','Finds hard'],['school','Done at school']].map(([k,l])=>`<button class="fchip ${F===k?'on':''}" data-a="filter" data-k="${k}">${l}</button>`).join('')}</div>
+    <div class="btns"><button class="switch ${s.revision?'on':''}" data-a="revision" aria-pressed="${s.revision}"><i></i>Revision mode <span class="muted">(${s.revision?'on':'off'})</span></button><button class="btn dark" data-a="addTopic">+ Add my own topic</button></div></div>
+  <div class="grid g-tiles">
+    <div class="tile" style="background:#fff;min-height:0"><div class="big">${st.n}</div><div class="sub muted">Not done</div></div>
+    <div class="tile t-s" style="min-height:0"><div class="big">${st.g}</div><div class="sub">Need to go over</div></div>
+    <div class="tile t-m" style="min-height:0"><div class="big">${st.d}</div><div class="sub">Done</div></div>
+    <div class="tile t-p" style="min-height:0"><div class="big">${st.hard}</div><div class="sub">Finds hard</div></div>
+  </div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(420px,1fr));align-items:start">
+  ${SECS.map(sec=>{const ts=L.filter(t=>t.s===sec);if(!ts.length)return '';const vis=ts.filter(show);if(!vis.length)return '';const done=ts.filter(t=>statusOf(s,t.n)==='d').length;
+    return `<section class="card" style="display:flex;flex-direction:column;gap:6px;padding:18px"><div class="row" style="padding-bottom:6px"><h2>${sec}</h2><span class="chip" style="background:var(--v-l);color:var(--v-d);font-weight:600">${done} / ${ts.length}</span></div>
+    ${vis.map(t=>{const f=s.flags[t.n]||{};const k=statusOf(s,t.n);return `<div class="trow"><span class="gr" title="Grade band">${esc(t.g)||'–'}</span><span class="nm" ${t.desc?`title="${esc(t.desc)}"`:''}>${esc(t.n)}</span>
+      <button class="tag ${f.school?'school':'off'}" data-a="flag" data-f="school" data-n="${esc(t.n)}" aria-pressed="${!!f.school}">School</button><button class="tag ${f.hard?'hard':'off'}" data-a="flag" data-f="hard" data-n="${esc(t.n)}" aria-pressed="${!!f.hard}">Hard</button>
+      <button class="status st-${k}" data-a="cycle" data-n="${esc(t.n)}">${ST[k]}</button>${t.custom?`<button class="link" style="color:var(--peach-d)" data-a="delTopic" data-n="${esc(t.n)}" aria-label="Remove ${esc(t.n)}">×</button>`:''}</div>`}).join('')}</section>`}).join('')}
+  </div><div class="small muted">Click a status to change it (Not done → Need to go over → Done). Hover a topic to see what it covers.</div>`;
+}
+function tPapers(s){
+  const series=[...(SERIES[s.board]||[]),...(s.extraSeries||[])];
+  const tl=s.tier||'';
+  const cell=(ser,n)=>{const p=s.papers[ser+'|'+n];if(!p)return `<button class="pcell w-x" data-a="paper" data-k="${esc(ser+'|'+n)}"><b>–</b><span>Not done</span></button>`;
+    return `<button class="pcell w-${p.who||'x'}" data-a="paper" data-k="${esc(ser+'|'+n)}"><b>${p.unfinished?'In progress':(p.mark!==''&&p.mark!=null?p.mark+' / '+(p.outOf||80):'Done')}</b><span>${WHO[p.who]||''}${p.date?' · '+fmt(p.date,{day:'numeric',month:'short'}):''}</span></button>`};
+  return `<section class="card" style="display:flex;flex-direction:column;gap:14px"><div class="row" style="flex-wrap:wrap"><h2>Past papers${tl?' · '+(tl==='F'?'Foundation':'Higher'):''}</h2><div class="legend"><span class="w-a">Alone</span><span class="w-m">With me</span><span class="w-b">Both</span></div></div>
+    ${series.length?`<div style="overflow-x:auto"><div class="pgrid"><span class="small muted" style="font-weight:600;padding:4px">Series</span><span class="small muted" style="font-weight:600;padding:4px">Paper 1 · non-calc</span><span class="small muted" style="font-weight:600;padding:4px">Paper 2 · calc</span><span class="small muted" style="font-weight:600;padding:4px">Paper 3 · calc</span>
+    ${series.map(ser=>`<span style="font-size:14px;font-weight:600;padding:12px 4px">${esc(ser)}</span>${[1,2,3].map(n=>cell(ser,n)).join('')}`).join('')}</div></div>`:`<div class="empty">No series listed for ${esc(s.board)} yet. Add them with the button below.</div>`}
+    <div class="row"><span class="small muted">Click a box to add or change it.</span><button class="btn ghost sm" data-a="addSeries">+ Add a series</button></div></section>
+  <section class="card" style="display:flex;flex-direction:column;gap:8px"><div class="row"><h2>Mocks and other results</h2><button class="btn dark sm" data-a="mock">+ Add result</button></div>
+    ${s.mocks.length?`<div class="list">${[...s.mocks].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(m=>`<div class="li"><div><b style="font-weight:600">${esc(m.name)}</b> <span class="muted">· ${fmtY(m.date)||'No date'}</span></div><div class="btns" style="align-items:center"><span style="font-weight:600">${m.mark!==''&&m.mark!=null?m.mark+' / '+(m.outOf||80):''}${m.grade?' · Grade '+esc(m.grade):''}</span><button class="btn ghost sm" data-a="mock" data-id="${m.id}">Edit</button></div></div>`).join('')}</div>`:`<div class="empty">No mock results yet.</div>`}</section>
+  <section class="card" style="display:flex;flex-direction:column;gap:8px"><div class="row"><h2>Key dates</h2><button class="btn dark sm" data-a="date">+ Add a date</button></div>
+    ${s.dates.length?`<div class="list">${[...s.dates].sort((a,b)=>a.date.localeCompare(b.date)).map(d=>{const n=daysTo(d.date);return `<div class="li"><div><b style="font-weight:600">${esc(d.label)}</b> <span class="muted">· ${fmtY(d.date)}</span></div><div class="btns" style="align-items:center"><span class="small" style="font-weight:600;color:${n<0?'var(--mute)':'var(--v-d)'}">${n<0?'Passed':n===0?'Today':n+' days'}</span><button class="btn ghost sm" data-a="date" data-id="${d.id}">Edit</button></div></div>`}).join('')}</div>`:`<div class="empty">Add mock dates as she tells you.</div>`}</section>`;
+}
+function tNotes(s){const N=[...s.notes].sort((a,b)=>(b.pinned-a.pinned)||b.date.localeCompare(a.date));
+  return `<section class="card" style="display:flex;flex-direction:column;gap:12px"><div class="row"><h2>Notes</h2><span class="small muted">Only you see these</span></div>
+  <form data-form="note" style="display:flex;flex-direction:column;gap:10px"><textarea class="in" name="text" placeholder="How is she doing? What does she need to work on?" aria-label="New note" required></textarea><div class="row"><label style="display:flex;align-items:center;gap:8px;font-size:14px"><input type="checkbox" name="pinned" style="width:18px;height:18px;accent-color:#6D5DD3"> Pin to overview</label><button class="btn dark sm">Add note</button></div></form>
+  ${N.map(n=>`<div class="note ${n.pinned?'pin':''}"><div class="row"><span class="small" style="font-weight:600">${fmtY(n.date)}${n.pinned?' · Pinned':''}</span><div class="btns"><button class="btn sm" data-a="pin" data-id="${n.id}">${n.pinned?'Unpin':'Pin'}</button><button class="btn sm danger" data-a="delNote" data-id="${n.id}">Delete</button></div></div><p>${esc(n.text)}</p></div>`).join('')||'<div class="empty">No notes yet.</div>'}</section>`}
+function tPayments(s){const p=payInfo(s);const pct=p.done?p.paid/p.done:0;
+  const now=todayISO().slice(0,7);let all=0,allPaid=0,allOwed=0;S.students.forEach(x=>x.lessons.forEach(l=>{if(l.status==='done'&&l.date.slice(0,7)===now){all++;if(l.paid)allPaid++;else allOwed+=lessonCharge(x,l)}}));
+  return `<div class="grid g-2" style="align-items:start"><section class="card" style="display:flex;flex-direction:column;gap:16px"><h2>${esc(s.name)}'s payments</h2>
+    <div style="display:flex;align-items:center;gap:18px">${ring(pct,p.paid+'/'+p.done,'#6D5DD3',110,'#FBE0D4','#1B1A2E',12)}<div style="display:flex;flex-direction:column;gap:6px;font-size:14px"><div>Paid · ${p.paid}</div><div>Unpaid · ${p.unpaid.length}</div><div class="muted small">Rate ${money(+s.rate||0)} an hour</div></div></div>
+    <div class="tile t-p" style="min-height:0;flex-direction:row;justify-content:space-between;align-items:center"><div><div class="lab">Owed</div><div class="big">${money(p.owed)}</div></div>${p.unpaid.length?`<button class="btn dark sm" data-a="payAll">Mark all paid</button>`:''}</div>
+    ${p.unpaid.length?`<div class="list">${p.unpaid.sort((a,b)=>a.date.localeCompare(b.date)).map(l=>`<div class="li"><span>${fmt(l.date)} · ${l.hours||1}h · ${money(lessonCharge(s,l))}</span><button class="btn ghost sm" data-a="payOne" data-id="${l.id}">Mark paid</button></div>`).join('')}</div>`:''}</section>
+    <section class="card next" style="display:flex;flex-direction:column;gap:6px"><div style="opacity:.9;font-size:13px">All students · ${new Date().toLocaleDateString('en-GB',{month:'long'})}</div><div style="font-size:26px;font-weight:700">${all} lesson${all===1?'':'s'}</div><div style="opacity:.9;font-size:14px">${allPaid} paid · ${money(allOwed)} still owed</div></section></div>`}
+function renderSettings(){return `<div class="head"><div class="who"><h1>Settings</h1></div></div>
+  <section class="card" style="display:flex;flex-direction:column;gap:12px;max-width:640px"><h2>Backup</h2><p class="muted" style="margin:0;line-height:1.6">Everything is saved in this browser on this laptop. If the browser data is ever cleared, it's gone, so download a backup now and then.</p>
+  <div class="btns"><button class="btn dark" data-a="backup">Download backup</button><label class="btn" style="display:inline-flex;align-items:center">Restore from a backup<input type="file" accept=".json,application/json" data-a="restore" style="display:none"></label></div></section>`}
+function renderSV(s){const st=stats(s),up=upcoming(s);const pct=st.total?st.d/st.total:0;
+  return `<div class="sv" role="dialog" aria-label="Student view"><button class="exit" data-a="exitSV">Exit</button><div style="max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:18px">
+  <div style="display:flex;flex-wrap:wrap;gap:18px;align-items:stretch">
+    <section style="flex:2 1 420px;background:#6D5DD3;color:#fff;border-radius:28px;padding:26px;display:flex;align-items:center;gap:24px;flex-wrap:wrap">${ring(pct,Math.round(pct*100)+'%','#fff',130,'rgba(255,255,255,.25)','#fff',13)}
+      <div><div style="font-size:15px;opacity:.9">Hi ${esc(s.name)}</div><h1 style="font-size:30px;font-weight:700;line-height:1.2">${st.d} of ${st.total} topics done</h1><div style="font-size:14px;opacity:.9">${s.tier==='F'?'Foundation':s.tier==='H'?'Higher':''} · ${esc(s.board)}</div></div></section>
+    <section style="flex:1 1 220px;display:flex;flex-direction:column;gap:12px">${up.slice(0,2).map((d,i)=>`<div class="tile ${i?'t-m':'t-b'}" style="flex:1;min-height:0"><div class="lab">${esc(d.label)} · ${fmt(d.date,{day:'numeric',month:'short'})}</div><div class="big">${daysTo(d.date)} <span>days</span></div></div>`).join('')||`<div class="tile t-b" style="flex:1"><div class="lab">No dates yet</div></div>`}</section>
+    <section class="card" style="flex:1.4 1 320px;display:flex;flex-direction:column;gap:10px"><h2 style="font-size:16px">Your marks</h2>${marksChart(s,8)}</section>
+  </div>
+  <div class="legend"><span class="st-d">Done</span><span class="st-g">Need to go over</span><span style="background:#fff;color:var(--grey-d)">Not done yet</span></div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(270px,1fr));align-items:start">${st.bySec.map(b=>`<section class="card" style="padding:18px;display:flex;flex-direction:column;gap:6px"><div class="row"><h2 style="font-size:15px">${b.sec}</h2><span class="small muted">${b.done} / ${b.total}</span></div>
+    ${topicList(s).filter(t=>t.s===b.sec).map(t=>`<div class="svitem st-${statusOf(s,t.n)}"><span>${esc(t.n)}</span><span style="opacity:.75;font-size:11px;font-weight:600">${esc(t.g)}</span></div>`).join('')}</section>`).join('')}</div></div></div>`}
+
+/* ---------- modals ---------- */
+function renderModal(){const m=UI.modal,s=cur();
+  if(m.type==='lesson'){const l=m.draft;
+    return `<div class="scrim"><form class="modal" data-form="lesson"><div class="row"><div><div class="small muted">${esc(s.name)}</div><h1>${m.id?'Edit lesson':'Log a lesson'}</h1></div>${m.id?`<button type="button" class="btn danger sm" data-a="delLesson">Delete</button>`:''}</div>
+    <div class="sec"><div class="fields"><label class="f">Date<input class="in" type="date" name="date" value="${l.date}" required></label>
+      <div class="f" style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--grey-d)">Lesson<div class="seg" data-seg="status">${[['done','Happened'],['cancelled','Cancelled'],['holiday','Holiday']].map(([k,t])=>`<button type="button" class="${l.status===k?'on':''}" data-a="seg" data-k="${k}">${t}</button>`).join('')}</div></div>
+      <label class="f">Length<select class="in" name="hours">${[1,1.5,2].map(h=>`<option value="${h}" ${+l.hours===h?'selected':''}>${h} hour${h>1?'s':''}</option>`).join('')}</select></label></div></div>
+    <div data-done style="display:${l.status!=='done'?'none':'flex'};flex-direction:column;gap:14px">
+    <div class="sec" style="background:var(--v-l)"><h3>Topics covered</h3><input class="in" style="background:#fff" type="search" id="tsearch" placeholder="Type to find a topic…" aria-label="Search topics" autocomplete="off"><div id="picker"></div><div class="small" style="color:var(--v-d)">These get marked Done on her topic list when you save.</div></div>
+    <div class="sec" style="background:var(--mint)"><h3>Past paper <span class="small" style="font-weight:400">optional</span></h3><div class="fields">
+      <label class="f">Paper<select class="in" style="background:#fff" name="paper"><option value="">None</option>${(SERIES[s.board]||[]).concat(s.extraSeries||[]).map(ser=>[1,2,3].map(n=>`<option value="${esc(ser)}|${n}" ${l.paper&&l.paper.series===ser&&+l.paper.n===n?'selected':''}>${esc(ser)} · Paper ${n}${s.tier?s.tier:''}</option>`).join('')).join('')}</select></label>
+      <div class="f" style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--grey-d)">Who did it<div class="seg" style="background:#fff" data-seg="who">${Object.entries(WHO).map(([k,t])=>`<button type="button" class="${(l.paper?.who||'m')===k?'on':''}" data-a="seg" data-k="${k}">${t}</button>`).join('')}</div></div>
+      <label class="f">Mark<span style="display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink)"><input class="in" style="background:#fff;width:64px;text-align:center" name="mark" inputmode="numeric" value="${l.paper?.mark??''}"> / 80</span></label>
+      <label style="display:flex;align-items:center;gap:8px;font-size:14px;padding-bottom:12px"><input type="checkbox" name="unfinished" ${l.paper?.unfinished?'checked':''} style="width:18px;height:18px"> Not finished yet</label></div></div>
+    <div class="grid g-2"><label class="sec" style="background:var(--butter)"><h3>Homework set</h3><textarea class="in" style="background:#fff" name="homework">${esc(l.homework)}</textarea></label><label class="sec" style="background:var(--sky)"><h3>Next lesson</h3><textarea class="in" style="background:#fff" name="next" placeholder="What you told her will happen next time">${esc(l.next)}</textarea></label></div>
+    </div>
+    <div class="sec foot" style="flex-direction:row"><label style="display:flex;align-items:center;gap:10px;font-size:15px;font-weight:500"><input type="checkbox" name="paid" ${l.paid?'checked':''} style="width:20px;height:20px;accent-color:#6D5DD3"> Paid · <span id="charge">${money((+s.rate||0)*(+l.hours||1))}</span></label><div class="btns"><button type="button" class="btn ghost" data-a="close">Cancel</button><button class="btn dark">Save lesson</button></div></div></form></div>`}
+  if(m.type==='student'){const x=m.id?s:{name:'',year:'',tier:'',board:'Edexcel',school:'',slot:'',rate:25,goal:'',current:''};
+    return `<div class="scrim"><form class="modal narrow" data-form="student"><h1>${m.id?'Edit details':'Add a student'}</h1><div class="sec">
+    <label class="f">Name<input class="in" name="name" value="${esc(x.name)}" required></label>
+    <div class="fields"><label class="f">Year<input class="in" name="year" value="${esc(x.year)}" style="width:90px" placeholder="11"></label>
+    <label class="f">Tier<select class="in" name="tier"><option value="">Not set</option><option value="F" ${x.tier==='F'?'selected':''}>Foundation</option><option value="H" ${x.tier==='H'?'selected':''}>Higher</option></select></label>
+    <label class="f">Exam board<select class="in" name="board">${['Edexcel','AQA','OCR'].map(b=>`<option ${x.board===b?'selected':''}>${b}</option>`).join('')}</select></label></div>
+    <div class="fields"><label class="f">Goal grade<input class="in" name="goal" value="${esc(x.goal)}" style="width:130px"></label><label class="f">Currently<input class="in" name="current" value="${esc(x.current)}" style="width:130px"></label><label class="f">Rate per hour (£)<input class="in" name="rate" inputmode="decimal" value="${esc(x.rate)}" style="width:110px"></label></div>
+    <label class="f">Lesson day and time<input class="in" name="slot" value="${esc(x.slot)}" placeholder="Saturdays 11am"></label>
+    <label class="f">School<input class="in" name="school" value="${esc(x.school)}"></label></div>
+    <div class="foot">${m.id?`<button type="button" class="btn danger" data-a="delStudent">Delete student</button>`:'<span></span>'}<div class="btns"><button type="button" class="btn ghost" data-a="close">Cancel</button><button class="btn dark">Save</button></div></div></form></div>`}
+  if(m.type==='paper'){const [ser,n]=m.key.split('|');const p=s.papers[m.key]||{who:'m',mark:'',outOf:80,date:todayISO(),unfinished:false};
+    return `<div class="scrim"><form class="modal narrow" data-form="paper"><div><div class="small muted">${esc(s.name)}</div><h1>${esc(ser)} · Paper ${n}</h1></div><div class="sec">
+    <div class="f" style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--grey-d)">Who did it<div class="seg" data-seg="who">${Object.entries(WHO).map(([k,t])=>`<button type="button" class="${(p.who||'m')===k?'on':''}" data-a="seg" data-k="${k}">${t}</button>`).join('')}</div></div>
+    <div class="fields"><label class="f">Mark<input class="in" name="mark" inputmode="numeric" value="${p.mark??''}" style="width:80px"></label><label class="f">Out of<input class="in" name="outOf" inputmode="numeric" value="${p.outOf||80}" style="width:80px"></label><label class="f">Date<input class="in" type="date" name="date" value="${p.date||''}"></label></div>
+    <label style="display:flex;align-items:center;gap:8px;font-size:14px"><input type="checkbox" name="unfinished" ${p.unfinished?'checked':''} style="width:18px;height:18px"> Not finished yet</label></div>
+    <div class="foot">${s.papers[m.key]?`<button type="button" class="btn danger" data-a="clearPaper">Clear</button>`:'<span></span>'}<div class="btns"><button type="button" class="btn ghost" data-a="close">Cancel</button><button class="btn dark">Save</button></div></div></form></div>`}
+  if(m.type==='mock'){const x=s.mocks.find(k=>k.id===m.id)||{name:'',date:todayISO(),mark:'',outOf:80,grade:''};
+    return `<div class="scrim"><form class="modal narrow" data-form="mock"><h1>${m.id?'Edit result':'Add a result'}</h1><div class="sec">
+    <label class="f">Name<input class="in" name="name" value="${esc(x.name)}" placeholder="School mock 2" required></label>
+    <div class="fields"><label class="f">Date<input class="in" type="date" name="date" value="${x.date||''}"></label><label class="f">Mark<input class="in" name="mark" inputmode="numeric" value="${x.mark??''}" style="width:80px"></label><label class="f">Out of<input class="in" name="outOf" inputmode="numeric" value="${x.outOf||80}" style="width:80px"></label><label class="f">Grade<input class="in" name="grade" value="${esc(x.grade)}" style="width:80px"></label></div>
+    <div class="small muted">If you add a grade, her "Currently" grade updates to it.</div></div>
+    <div class="foot">${m.id?`<button type="button" class="btn danger" data-a="delMock">Delete</button>`:'<span></span>'}<div class="btns"><button type="button" class="btn ghost" data-a="close">Cancel</button><button class="btn dark">Save</button></div></div></form></div>`}
+  if(m.type==='date'){const x=s.dates.find(k=>k.id===m.id)||{label:'',date:''};
+    return `<div class="scrim"><form class="modal narrow" data-form="date"><h1>${m.id?'Edit date':'Add a date'}</h1><div class="sec"><label class="f">What is it<input class="in" name="label" value="${esc(x.label)}" placeholder="School mock 3" required></label><label class="f">Date<input class="in" type="date" name="date" value="${x.date}" required></label></div>
+    <div class="foot">${m.id?`<button type="button" class="btn danger" data-a="delDate">Delete</button>`:'<span></span>'}<div class="btns"><button type="button" class="btn ghost" data-a="close">Cancel</button><button class="btn dark">Save</button></div></div></form></div>`}
+  if(m.type==='topic')return `<div class="scrim"><form class="modal narrow" data-form="topic"><h1>Add my own topic</h1><div class="sec"><label class="f">Section<select class="in" name="s">${SECS.map(x=>`<option>${x}</option>`).join('')}</select></label><label class="f">Topic name<input class="in" name="n" required></label><label class="f">Grade band (optional)<input class="in" name="g" placeholder="4-5" style="width:110px"></label></div>
+    <div class="foot"><span></span><div class="btns"><button type="button" class="btn ghost" data-a="close">Cancel</button><button class="btn dark">Add</button></div></div></form></div>`;
+  if(m.type==='series')return `<div class="scrim"><form class="modal narrow" data-form="series"><h1>Add a series</h1><div class="sec"><label class="f">Series name<input class="in" name="name" placeholder="June 2026" required></label></div>
+    <div class="foot"><span></span><div class="btns"><button type="button" class="btn ghost" data-a="close">Cancel</button><button class="btn dark">Add</button></div></div></form></div>`;
+  return '';
+}
+function drawPicker(){const s=cur(),m=UI.modal,el=document.getElementById('picker');if(!el)return;const q=(document.getElementById('tsearch')?.value||'').trim().toLowerCase();
+  const chosen=m.draft.topics;
+  const res=q?topicList(s).filter(t=>t.n.toLowerCase().includes(q)&&!chosen.includes(t.n)).slice(0,30):[];
+  el.innerHTML=`<div class="picks" style="margin-bottom:${res.length?'10px':'0'}">${chosen.map(n=>`<span class="pick">${esc(n)}<button type="button" data-a="unpickT" data-n="${esc(n)}" aria-label="Remove ${esc(n)}">×</button></span>`).join('')||(q?'':'<span class="small" style="color:var(--v-d)">No topics picked yet.</span>')}</div>
+  ${res.length?`<div class="results">${res.map(t=>`<button type="button" class="res" data-a="pickT" data-n="${esc(t.n)}"><span>${esc(t.n)}</span><span class="muted">${t.s} · ${esc(t.g)}</span></button>`).join('')}</div>`:q?'<div class="small" style="color:var(--v-d)">No matching topic.</div>':''}`}
+
+/* ---------- actions ---------- */
+const A={
+  pick:d=>{UI.sid=d.id;UI.page='student';UI.tab='overview';UI.filter='all'},
+  settings:()=>{UI.page='settings'},
+  tab:d=>{UI.tab=d.k},
+  filter:d=>{UI.filter=d.k},
+  addStudent:()=>{UI.modal={type:'student'}},
+  editStudent:()=>{UI.modal={type:'student',id:UI.sid}},
+  studentView:()=>{UI.sv=true},
+  exitSV:()=>{UI.sv=false},
+  close:()=>{UI.modal=null},
+  logLesson:()=>{UI.modal={type:'lesson',draft:{date:todayISO(),status:'done',hours:1,topics:[],paper:null,homework:'',next:'',paid:false}}},
+  editLesson:d=>{const l=cur().lessons.find(x=>x.id===d.id);UI.modal={type:'lesson',id:l.id,draft:JSON.parse(JSON.stringify(l))}},
+  delLesson:()=>{if(!confirm('Delete this lesson?'))return;const s=cur();s.lessons=s.lessons.filter(l=>l.id!==UI.modal.id);UI.modal=null;save()},
+  seg:(d,el)=>{const g=el.closest('[data-seg]');g.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===el));const k=g.dataset.seg;
+    if(UI.modal.type==='lesson'){if(k==='status'){UI.modal.draft.status=d.k;const box=document.querySelector('[data-done]');box.style.display=d.k==='done'?'flex':'none'}else{UI.modal.draft.who=d.k}}else UI.modal.who=d.k;return 'keep'},
+  pickT:d=>{UI.modal.draft.topics.push(d.n);const i=document.getElementById('tsearch');i.value='';drawPicker();i.focus();return 'keep'},
+  unpickT:d=>{UI.modal.draft.topics=UI.modal.draft.topics.filter(n=>n!==d.n);drawPicker();return 'keep'},
+  cycle:d=>{const s=cur();const k=statusOf(s,d.n);s.topics[d.n]={n:'g',g:'d',d:'n'}[k];save()},
+  flag:d=>{const s=cur();const f=s.flags[d.n]=s.flags[d.n]||{};f[d.f]=!f[d.f];save()},
+  revision:()=>{const s=cur();s.revision=!s.revision;save()},
+  addTopic:()=>{UI.modal={type:'topic'}},
+  delTopic:d=>{const s=cur();if(!confirm('Remove "'+d.n+'"?'))return;s.custom=s.custom.filter(c=>c.n!==d.n);delete s.topics[d.n];save()},
+  paper:d=>{UI.modal={type:'paper',key:d.k,who:(cur().papers[d.k]||{}).who||'m'}},
+  clearPaper:()=>{delete cur().papers[UI.modal.key];UI.modal=null;save()},
+  addSeries:()=>{UI.modal={type:'series'}},
+  mock:d=>{UI.modal={type:'mock',id:d.id}},
+  delMock:()=>{if(!confirm('Delete this result?'))return;const s=cur();s.mocks=s.mocks.filter(m=>m.id!==UI.modal.id);UI.modal=null;save()},
+  date:d=>{UI.modal={type:'date',id:d.id}},
+  delDate:()=>{const s=cur();s.dates=s.dates.filter(x=>x.id!==UI.modal.id);UI.modal=null;save()},
+  addNote:()=>{UI.tab='notes'},
+  pin:d=>{const n=cur().notes.find(x=>x.id===d.id);n.pinned=!n.pinned;save()},
+  delNote:d=>{if(!confirm('Delete this note?'))return;const s=cur();s.notes=s.notes.filter(n=>n.id!==d.id);save()},
+  payOne:d=>{cur().lessons.find(l=>l.id===d.id).paid=true;save()},
+  payAll:()=>{cur().lessons.forEach(l=>{if(l.status==='done')l.paid=true});save()},
+  delStudent:()=>{const s=cur();if(!confirm('Delete '+s.name+' and everything saved for her? This cannot be undone.'))return;S.students=S.students.filter(x=>x.id!==s.id);UI.sid=S.students[0]?.id;UI.modal=null;save()},
+  backup:()=>{const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='tuition-backup-'+todayISO()+'.json';document.body.appendChild(a);a.click();a.remove();toast('Backup downloaded');return 'keep'},
+};
+const F={
+  lesson:fd=>{const s=cur(),m=UI.modal,l=m.draft;
+    l.date=fd.get('date');l.hours=+fd.get('hours')||1;l.paid=!!fd.get('paid');
+    if(l.status==='done'){l.homework=fd.get('homework').trim();l.next=fd.get('next').trim();
+      const pk=fd.get('paper');if(pk){const [series,n]=pk.split('|');const who=l.who||l.paper?.who||'m';const mark=fd.get('mark').trim();
+        l.paper={series,n:+n,who,mark:mark===''?'':+mark,unfinished:!!fd.get('unfinished')};
+        s.papers[pk]={...(s.papers[pk]||{}),who,mark:l.paper.mark,outOf:(s.papers[pk]||{}).outOf||80,date:l.date,unfinished:l.paper.unfinished}}else l.paper=null;
+      l.topics.forEach(n=>{s.topics[n]='d';if(!s.covered[n]||s.covered[n]<l.date)s.covered[n]=l.date})}
+    else{l.topics=[];l.paper=null;l.homework='';l.next='';l.paid=false}
+    delete l.who;
+    if(m.id){const i=s.lessons.findIndex(x=>x.id===m.id);s.lessons[i]=l}else{l.id=uid();s.lessons.push(l)}
+    UI.modal=null;toast('Lesson saved')},
+  student:fd=>{const o={};['name','year','tier','board','goal','current','slot','school','rate'].forEach(k=>o[k]=(fd.get(k)||'').trim());o.rate=parseFloat(o.rate)||0;
+    if(UI.modal.id){Object.assign(cur(),o)}else{const s={...o,id:uid(),flags:{},custom:[],lessons:[],papers:{},mocks:[],dates:[],notes:[],revision:false,covered:{},topics:{}};S.students.push(s);UI.sid=s.id;UI.page='student';UI.tab='overview'}
+    UI.modal=null},
+  paper:fd=>{const s=cur(),m=UI.modal;const mark=fd.get('mark').trim();s.papers[m.key]={who:m.who||'m',mark:mark===''?'':+mark,outOf:+fd.get('outOf')||80,date:fd.get('date'),unfinished:!!fd.get('unfinished')};UI.modal=null},
+  mock:fd=>{const s=cur(),m=UI.modal;const mark=fd.get('mark').trim();const o={name:fd.get('name').trim(),date:fd.get('date'),mark:mark===''?'':+mark,outOf:+fd.get('outOf')||80,grade:fd.get('grade').trim()};
+    if(m.id)Object.assign(s.mocks.find(x=>x.id===m.id),o);else s.mocks.push({id:uid(),...o});
+    if(o.grade){const latest=[...s.mocks].filter(x=>x.grade).sort((a,b)=>(a.date||'').localeCompare(b.date||'')).pop();if(latest)s.current=latest.grade}
+    UI.modal=null},
+  date:fd=>{const s=cur(),m=UI.modal;const o={label:fd.get('label').trim(),date:fd.get('date')};if(m.id)Object.assign(s.dates.find(x=>x.id===m.id),o);else s.dates.push({id:uid(),...o});UI.modal=null},
+  note:(fd,form)=>{const t=fd.get('text').trim();if(!t)return;cur().notes.push({id:uid(),date:todayISO(),text:t,pinned:!!fd.get('pinned')})},
+  topic:fd=>{const s=cur(),n=fd.get('n').trim();if(topicList(s).some(t=>t.n===n)){toast('That topic is already on the list');return 'keep'}s.custom.push({s:fd.get('s'),n,g:fd.get('g').trim()});UI.modal=null},
+  series:fd=>{const s=cur();s.extraSeries=s.extraSeries||[];const n=fd.get('name').trim();if(n&&!s.extraSeries.includes(n)&&!(SERIES[s.board]||[]).includes(n))s.extraSeries.push(n);UI.modal=null},
+};
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||el.tagName==='INPUT')return;const fn=A[el.dataset.a];if(!fn)return;e.preventDefault();const r=fn(el.dataset,el);if(r!=='keep'){save();render()}});
+document.addEventListener('submit',e=>{const f=e.target.closest('[data-form]');if(!f)return;e.preventDefault();const r=F[f.dataset.form](new FormData(f),f);if(r==='keep')return;save();render()});
+document.addEventListener('input',e=>{if(e.target.id==='tsearch')drawPicker()});
+document.addEventListener('change',e=>{
+  if(e.target.name==='hours'&&UI.modal?.type==='lesson'){const c=document.getElementById('charge');if(c)c.textContent=money((+cur().rate||0)*(+e.target.value||1))}
+  if(e.target.dataset.a==='restore'){const file=e.target.files[0];if(!file)return;file.text().then(t=>{try{const d=JSON.parse(t);if(!d.students)throw 0;if(!confirm('Replace everything in the app with this backup?'))return;S=d;UI.sid=S.students[0]?.id;UI.page='student';save();render();toast('Backup restored')}catch(_){toast('That file is not a Tuition backup')}})}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='tsearch'){e.preventDefault();const b=document.querySelector('#picker .res');if(b)b.click()}});
+render();
+</script>
+</body>
+</html>
