@@ -192,6 +192,7 @@ function render(){
 }
 function renderNav(){return `<nav class="side" aria-label="Students">
   <div class="brand"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M7 9v5c0 1.5 2.5 3 5 3s5-1.5 5-3V9"/></svg></i>Tuition</div>
+  <button class="btn v" style="margin:0 4px 16px;display:flex;align-items:center;justify-content:center;gap:8px" data-a="dump"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>Brain dump</button>
   <div class="navlabel">Students</div>
   ${S.students.map(s=>`<button class="stu ${UI.page==='student'&&s.id===UI.sid?'on':''}" data-a="pick" data-id="${s.id}">${avatar(s)}${esc(s.name)}<small>${s.year?'Y'+esc(s.year):''}</small></button>`).join('')}
   <button class="addstu" data-a="addStudent">+ Add student</button>
@@ -297,7 +298,9 @@ function tPayments(s){const p=payInfo(s);const pct=p.done?p.paid/p.done:0;
     <div class="tile t-p" style="min-height:0;flex-direction:row;justify-content:space-between;align-items:center"><div><div class="lab">Owed</div><div class="big">${money(p.owed)}</div></div>${p.unpaid.length?`<button class="btn dark sm" data-a="payAll">Mark all paid</button>`:''}</div>
     ${p.unpaid.length?`<div class="list">${p.unpaid.sort((a,b)=>a.date.localeCompare(b.date)).map(l=>`<div class="li"><span>${fmt(l.date)} · ${l.hours||1}h · ${money(lessonCharge(s,l))}</span><button class="btn ghost sm" data-a="payOne" data-id="${l.id}">Mark paid</button></div>`).join('')}</div>`:''}</section>
     <section class="card next" style="display:flex;flex-direction:column;gap:6px"><div style="opacity:.9;font-size:13px">All students · ${new Date().toLocaleDateString('en-GB',{month:'long'})}</div><div style="font-size:26px;font-weight:700">${all} lesson${all===1?'':'s'}</div><div style="opacity:.9;font-size:14px">${allPaid} paid · ${money(allOwed)} still owed</div></section></div>`}
-function renderSettings(){return `<div class="head"><div class="who"><h1>Settings</h1></div></div>
+function renderSettings(){const k=getKey();return `<div class="head"><div class="who"><h1>Settings</h1></div></div>
+  <section class="card" style="display:flex;flex-direction:column;gap:12px;max-width:640px"><h2>AI key for Brain dump</h2><p class="muted" style="margin:0;line-height:1.6">${k?'A key is saved in this browser (ending '+esc(k.slice(-4))+').':'Paste your Anthropic API key (it starts with sk-ant-). It is saved only in this browser, never in the app file on GitHub.'}</p>
+  <form data-form="key" class="btns" style="align-items:center"><input class="in" type="password" name="key" placeholder="sk-ant-…" aria-label="API key" style="flex:1;min-width:260px" autocomplete="off"><button class="btn dark">${k?'Replace key':'Save key'}</button>${k?'<button type="button" class="btn danger" data-a="delKey">Remove key</button>':''}</form></section>
   <section class="card" style="display:flex;flex-direction:column;gap:12px;max-width:640px"><h2>Backup</h2><p class="muted" style="margin:0;line-height:1.6">Everything is saved in this browser on this laptop. If the browser data is ever cleared, it's gone, so download a backup now and then.</p>
   <div class="btns"><button class="btn dark" data-a="backup">Download backup</button><label class="btn" style="display:inline-flex;align-items:center">Restore from a backup<input type="file" accept=".json,application/json" data-a="restore" style="display:none"></label></div></section>`}
 function renderSV(s){const st=stats(s),up=upcoming(s);const pct=st.total?st.d/st.total:0;
@@ -356,6 +359,17 @@ function renderModal(){const m=UI.modal,s=cur();
     <div class="foot">${m.id?`<button type="button" class="btn danger" data-a="delDate">Delete</button>`:'<span></span>'}<div class="btns"><button type="button" class="btn ghost" data-a="close">Cancel</button><button class="btn dark">Save</button></div></div></form></div>`}
   if(m.type==='topic')return `<div class="scrim"><form class="modal narrow" data-form="topic"><h1>Add my own topic</h1><div class="sec"><label class="f">Section<select class="in" name="s">${SECS.map(x=>`<option>${x}</option>`).join('')}</select></label><label class="f">Topic name<input class="in" name="n" required></label><label class="f">Grade band (optional)<input class="in" name="g" placeholder="4-5" style="width:110px"></label></div>
     <div class="foot"><span></span><div class="btns"><button type="button" class="btn ghost" data-a="close">Cancel</button><button class="btn dark">Add</button></div></div></form></div>`;
+  if(m.type==='dump'){
+    if(m.stage==='write')return `<div class="scrim"><form class="modal" data-form="dump"><div><h1>Brain dump</h1><div class="small muted">Type anything about any student. The AI sorts it, then shows you what it will do before anything saves.</div></div>
+      <div class="sec"><textarea class="in" name="text" style="min-height:200px" placeholder="e.g. Maira did June 2019 P1 with me, 52/80, struggled with circle theorems. Set her bounds homework. Told her we'll do P2 next week. Alesha's mum paid for this week." required>${esc(m.text||'')}</textarea>
+      <label class="f" style="flex-direction:row;align-items:center;gap:10px">Date these happened<input class="in" type="date" name="date" value="${m.date||todayISO()}"></label></div>
+      ${m.error?`<div class="sec" style="background:var(--peach);color:var(--peach-d)">${esc(m.error)}</div>`:''}
+      <div class="foot"><span></span><div class="btns"><button type="button" class="btn ghost" data-a="close">Cancel</button><button class="btn dark">Sort it</button></div></div></form></div>`;
+    if(m.stage==='busy')return `<div class="scrim"><div class="modal narrow" style="align-items:center;text-align:center;padding:40px"><h1>Sorting…</h1><div class="muted">Working out where everything goes.</div></div></div>`;
+    return `<div class="scrim"><form class="modal" data-form="dumpApply"><div><h1>Here's what I'll do</h1><div class="small muted">Untick anything that's wrong. Nothing saves until you click Confirm.</div></div>
+      <div class="sec">${m.actions.length?m.actions.map((x,i)=>`<label style="display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:${x.ok?'#F8F7FC':'var(--peach)'}"><input type="checkbox" name="a${i}" ${x.ok?'checked':'disabled'} style="width:18px;height:18px;margin-top:3px;accent-color:#6D5DD3"><div style="min-width:0"><div style="font-weight:600;font-size:14px">${esc(x.title)}</div><div class="small muted" style="white-space:pre-wrap">${esc(x.detail)}</div></div></label>`).join(''):'<div class="empty">The AI didn’t find anything to save.</div>'}</div>
+      <div class="foot"><button type="button" class="btn ghost" data-a="dumpBack">Back to my text</button><div class="btns"><button type="button" class="btn ghost" data-a="close">Cancel</button><button class="btn dark">Confirm</button></div></div></form></div>`;
+  }
   if(m.type==='series')return `<div class="scrim"><form class="modal narrow" data-form="series"><h1>Add a series</h1><div class="sec"><label class="f">Series name<input class="in" name="name" placeholder="June 2026" required></label></div>
     <div class="foot"><span></span><div class="btns"><button type="button" class="btn ghost" data-a="close">Cancel</button><button class="btn dark">Add</button></div></div></form></div>`;
   return '';
@@ -365,6 +379,68 @@ function drawPicker(){const s=cur(),m=UI.modal,el=document.getElementById('picke
   const res=q?topicList(s).filter(t=>t.n.toLowerCase().includes(q)&&!chosen.includes(t.n)).slice(0,30):[];
   el.innerHTML=`<div class="picks" style="margin-bottom:${res.length?'10px':'0'}">${chosen.map(n=>`<span class="pick">${esc(n)}<button type="button" data-a="unpickT" data-n="${esc(n)}" aria-label="Remove ${esc(n)}">×</button></span>`).join('')||(q?'':'<span class="small" style="color:var(--v-d)">No topics picked yet.</span>')}</div>
   ${res.length?`<div class="results">${res.map(t=>`<button type="button" class="res" data-a="pickT" data-n="${esc(t.n)}"><span>${esc(t.n)}</span><span class="muted">${t.s} · ${esc(t.g)}</span></button>`).join('')}</div>`:q?'<div class="small" style="color:var(--v-d)">No matching topic.</div>':''}`}
+
+/* ---------- brain dump AI ---------- */
+const AIKEY='tuition-ai-key';
+const AIMODEL='claude-haiku-5-5';
+function getKey(){try{return localStorage.getItem(AIKEY)||''}catch(e){return ''}}
+function dumpPrompt(date){
+  const studs=S.students.map(s=>({name:s.name,year:s.year,tier:s.tier==='F'?'Foundation':s.tier==='H'?'Higher':'not set',board:s.board,custom_topics:s.custom.map(c=>c.n),unpaid_lessons:s.lessons.filter(l=>l.status==='done'&&!l.paid).map(l=>l.date)}));
+  return `You sort a maths tutor's quick notes into her tuition app. Today is ${todayISO()}. Unless the text says otherwise, things happened on ${date}.
+STUDENTS: ${JSON.stringify(studs)}
+FOUNDATION TOPICS: ${JSON.stringify(TOPICS.F.map(t=>t.n))}
+HIGHER TOPICS: ${JSON.stringify(TOPICS.H.map(t=>t.n))}
+PAST PAPER SERIES: ${JSON.stringify(SERIES.Edexcel)} (papers 1, 2, 3; 1 is non-calculator)
+Reply with ONLY a JSON object {"actions":[...]} and nothing else. Each action is one of:
+{"type":"lesson","student":"Name","date":"YYYY-MM-DD","status":"done|cancelled|holiday","hours":1,"topics":["exact topic names from that student's tier list"],"paper":null or {"series":"June 2019","n":1,"who":"a|m|b","mark":52 or null,"unfinished":false},"homework":"","next":"what she told the student will happen next lesson","paid":false}
+{"type":"note","student":"Name","text":"the note in the tutor's own words","pinned":false}
+{"type":"status","student":"Name","topic":"exact topic name","status":"n|g|d"}  (n not done, g need to go over, d done)
+{"type":"flag","student":"Name","topic":"exact topic name","flag":"hard|school"}  (hard = finds it hard, school = done it at school)
+{"type":"date","student":"Name","label":"School mock 3","date":"YYYY-MM-DD"}
+{"type":"result","student":"Name","name":"School mock 2","date":"YYYY-MM-DD","mark":45,"outOf":80,"grade":"5"}
+{"type":"paid","student":"Name","date":"YYYY-MM-DD or null for all unpaid lessons"}
+{"type":"detail","student":"Name","field":"goal|current|year|tier|slot|school","value":"..."}
+{"type":"unsure","text":"anything you could not place"}
+Rules: one lesson action per lesson taught (put topics, paper, homework, next-lesson note and paid inside it). who: a = student did it alone, m = with the tutor, b = both. If she struggled with a topic, add a flag hard action. Opinions about how a student is doing go in a note. Use exact student names and exact topic names from the lists; pick the closest topic if wording differs. Never invent marks or dates that are not in the text. Write dates as YYYY-MM-DD; a date without a year means the next one coming (or the most recent past one for things that already happened).`;
+}
+async function runDump(){
+  const m=UI.modal;
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':getKey(),'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:AIMODEL,max_tokens:3000,system:dumpPrompt(m.date),messages:[{role:'user',content:m.text}]})});
+    const j=await r.json();
+    if(!r.ok)throw new Error(j?.error?.message||('Error '+r.status));
+    const txt=(j.content||[]).map(c=>c.text||'').join('');
+    const js=txt.slice(txt.indexOf('{'),txt.lastIndexOf('}')+1);
+    const acts=(JSON.parse(js).actions)||[];
+    m.actions=acts.map(buildAction).filter(Boolean);m.stage='review';
+  }catch(e){m.stage='write';m.error='Could not sort it: '+(e.message||e)+'. Check your key in Settings and your internet, then try again.'}
+  if(UI.modal===m)render();
+}
+function findStu(name){const n=String(name||'').trim().toLowerCase();return S.students.find(s=>s.name.toLowerCase()===n)||S.students.find(s=>s.name.toLowerCase().startsWith(n)||n.startsWith(s.name.toLowerCase()))}
+function findTopic(s,name){const L=topicList(s);const n=String(name||'').trim().toLowerCase();return (L.find(t=>t.n.toLowerCase()===n)||L.find(t=>t.n.toLowerCase().includes(n)||n.includes(t.n.toLowerCase())))?.n}
+const okDate=d=>/^\d{4}-\d{2}-\d{2}$/.test(d||'');
+function buildAction(a){
+  if(a.type==='unsure')return{ok:false,title:'Couldn’t place this',detail:a.text||''};
+  const s=findStu(a.student);if(!s)return{ok:false,title:'Unknown student: '+(a.student||'?'),detail:JSON.stringify(a)};
+  const N=s.name;
+  if(a.type==='lesson'){const date=okDate(a.date)?a.date:UI.modal.date;const status=['done','cancelled','holiday'].includes(a.status)?a.status:'done';
+    const topics=[...new Set((a.topics||[]).map(t=>findTopic(s,t)).filter(Boolean))];const miss=(a.topics||[]).filter(t=>!findTopic(s,t));
+    let paper=null;if(a.paper&&a.paper.series){const ser=[...(SERIES[s.board]||[]),...(s.extraSeries||[])].find(x=>x.toLowerCase()===String(a.paper.series).toLowerCase());if(ser&&[1,2,3].includes(+a.paper.n))paper={series:ser,n:+a.paper.n,who:['a','m','b'].includes(a.paper.who)?a.paper.who:'m',mark:a.paper.mark==null||a.paper.mark===''?'':+a.paper.mark,unfinished:!!a.paper.unfinished}}
+    const l={date,status,hours:+a.hours||1,topics:status==='done'?topics:[],paper:status==='done'?paper:null,homework:status==='done'?(a.homework||''):'',next:status==='done'?(a.next||''):'',paid:status==='done'&&!!a.paid};
+    const det=[status!=='done'?(status==='cancelled'?'Cancelled':'Holiday'):'',topics.length?'Topics: '+topics.join(', '):'',paper?`Paper: ${paper.series} P${paper.n} (${WHO[paper.who]})${paper.mark!==''?' '+paper.mark+'/80':''}${paper.unfinished?' – not finished':''}`:'',l.homework?'Homework: '+l.homework:'',l.next?'Next lesson: '+l.next:'',status==='done'?(l.paid?'Paid':'Unpaid'):'',miss.length?'Not on her list, skipped: '+miss.join(', '):''].filter(Boolean).join('\n');
+    return{ok:true,title:`${N} · Log lesson · ${fmt(date)}`,detail:det,apply:()=>{l.id=uid();s.lessons.push(l);if(l.paper){const pk=l.paper.series+'|'+l.paper.n;s.papers[pk]={...(s.papers[pk]||{}),who:l.paper.who,mark:l.paper.mark,outOf:(s.papers[pk]||{}).outOf||80,date:l.date,unfinished:l.paper.unfinished}}l.topics.forEach(n=>{s.topics[n]='d';if(!s.covered[n]||s.covered[n]<l.date)s.covered[n]=l.date})}}}
+  if(a.type==='note'&&a.text)return{ok:true,title:`${N} · Add note${a.pinned?' (pinned)':''}`,detail:a.text,apply:()=>s.notes.push({id:uid(),date:UI.modal?.date||todayISO(),text:a.text,pinned:!!a.pinned})};
+  if(a.type==='status'){const t=findTopic(s,a.topic);if(!t||!ST[a.status])return{ok:false,title:`${N} · Topic not found`,detail:a.topic||''};return{ok:true,title:`${N} · ${t} → ${ST[a.status]}`,detail:'',apply:()=>{s.topics[t]=a.status}}}
+  if(a.type==='flag'){const t=findTopic(s,a.topic);if(!t||!['hard','school'].includes(a.flag))return{ok:false,title:`${N} · Topic not found`,detail:a.topic||''};return{ok:true,title:`${N} · ${t} → ${a.flag==='hard'?'Finds hard':'Done at school'}`,detail:'',apply:()=>{(s.flags[t]=s.flags[t]||{})[a.flag]=true}}}
+  if(a.type==='date'&&okDate(a.date))return{ok:true,title:`${N} · Add date`,detail:`${a.label||'Date'} · ${fmtY(a.date)}`,apply:()=>s.dates.push({id:uid(),label:a.label||'Date',date:a.date})};
+  if(a.type==='result'){const o={name:a.name||'Mock',date:okDate(a.date)?a.date:UI.modal.date,mark:a.mark==null?'':+a.mark,outOf:+a.outOf||80,grade:a.grade?String(a.grade):''};return{ok:true,title:`${N} · Add result`,detail:`${o.name} · ${fmtY(o.date)}${o.mark!==''?' · '+o.mark+'/'+o.outOf:''}${o.grade?' · Grade '+o.grade:''}`,apply:()=>{s.mocks.push({id:uid(),...o});if(o.grade)s.current=o.grade}}}
+  if(a.type==='paid'){const ls=s.lessons.filter(l=>l.status==='done'&&!l.paid&&(!a.date||l.date===a.date));if(!ls.length)return{ok:false,title:`${N} · Mark paid`,detail:a.date?'No unpaid lesson on '+fmtY(a.date)+'. If you meant a lesson in this dump, tick Paid on it instead.':'No unpaid lessons.'};
+    return{ok:true,title:`${N} · Mark paid`,detail:ls.map(l=>fmt(l.date)).join(', '),apply:()=>ls.forEach(l=>l.paid=true)}}
+  if(a.type==='detail'&&['goal','current','year','tier','slot','school'].includes(a.field)){let v=String(a.value??'');if(a.field==='tier')v=/^f/i.test(v)?'F':/^h/i.test(v)?'H':'';const label={goal:'Goal',current:'Currently',year:'Year',tier:'Tier',slot:'Lesson time',school:'School'}[a.field];
+    return{ok:true,title:`${N} · ${label} → ${a.field==='tier'?(v==='F'?'Foundation':v==='H'?'Higher':'Not set'):v}`,detail:'',apply:()=>{s[a.field]=v}}}
+  return{ok:false,title:'Couldn’t use this',detail:JSON.stringify(a)};
+}
 
 /* ---------- actions ---------- */
 const A={
@@ -402,9 +478,15 @@ const A={
   payOne:d=>{cur().lessons.find(l=>l.id===d.id).paid=true;save()},
   payAll:()=>{cur().lessons.forEach(l=>{if(l.status==='done')l.paid=true});save()},
   delStudent:()=>{const s=cur();if(!confirm('Delete '+s.name+' and everything saved for her? This cannot be undone.'))return;S.students=S.students.filter(x=>x.id!==s.id);UI.sid=S.students[0]?.id;UI.modal=null;save()},
+  dump:()=>{UI.modal={type:'dump',stage:'write',text:'',date:todayISO()}},
+  dumpBack:()=>{UI.modal.stage='write'},
+  delKey:()=>{try{localStorage.removeItem(AIKEY)}catch(e){};toast('Key removed')},
   backup:()=>{const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='tuition-backup-'+todayISO()+'.json';document.body.appendChild(a);a.click();a.remove();toast('Backup downloaded');return 'keep'},
 };
 const F={
+  key:fd=>{const k=fd.get('key').trim();if(!k){toast('Paste a key first');return 'keep'}try{localStorage.setItem(AIKEY,k)}catch(e){};toast('Key saved')},
+  dump:fd=>{const m=UI.modal;m.text=fd.get('text').trim();m.date=fd.get('date')||todayISO();m.error='';if(!m.text)return 'keep';if(!getKey()){m.error='Add your AI key in Settings first.';return}m.stage='busy';runDump();},
+  dumpApply:fd=>{const m=UI.modal;let n=0;m.actions.forEach((x,i)=>{if(x.ok&&fd.get('a'+i)){x.apply();n++}});UI.modal=null;toast(n+' change'+(n===1?'':'s')+' saved')},
   lesson:fd=>{const s=cur(),m=UI.modal,l=m.draft;
     l.date=fd.get('date');l.hours=+fd.get('hours')||1;l.paid=!!fd.get('paid');
     if(l.status==='done'){l.homework=fd.get('homework').trim();l.next=fd.get('next').trim();
