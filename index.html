@@ -79,8 +79,8 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;gap:18px}
 .lrow .d small{font-size:10px;font-weight:500;margin-top:2px}
 .lrow b{font-size:14px;font-weight:600;display:block}
 .lrow span.s{font-size:12px;color:var(--mute)}
-.status{min-width:136px;padding:6px 12px;border:none;border-radius:99px;font-size:12px;font-weight:600}
-.st-d{background:var(--mint);color:var(--mint-d)}.st-g{background:var(--sky);color:var(--sky-d)}.st-n{background:var(--grey);color:var(--grey-d)}
+.status{min-width:150px;padding:6px 12px;border:none;border-radius:99px;font-size:12px;font-weight:600}
+.st-d{background:var(--mint);color:var(--mint-d)}.st-k{background:var(--v-l);color:var(--v-d)}.st-g{background:var(--sky);color:var(--sky-d)}.st-n{background:var(--grey);color:var(--grey-d)}
 .tag{font-size:11px;font-weight:600;padding:3px 9px;border-radius:99px;border:1px solid transparent;background:none}
 .tag.off{color:#A9A6BE;border-color:#E2DFEE}
 .tag.hard{background:var(--peach);color:var(--peach-d)}
@@ -141,7 +141,9 @@ const SEED_DATA={"F":[["Number","Types of Numbers","Integers, primes, squares, c
 
 const KEY='tuition-app-v1';
 const SECS=['Number','Algebra','Graphs','Ratio','Geometry','Trigonometry','Probability','Statistics'];
-const ST={n:'Not done',g:'Need to go over',d:'Done'};
+const ST={n:'Not done',g:'Need to go over',d:'Covered in tuition',k:'Already knows'};
+const ORDER=['n','g','d','k'];
+const isDone=k=>k==='d'||k==='k';
 const WHO={a:'Alone',m:'With me',b:'Both'};
 const AVC=[['#E4DEFB','#3F31A3'],['#D7EEE6','#1E6B4E'],['#FBEFC4','#7A5A00'],['#DCE8FB','#234C9A'],['#FBE0D4','#7A4430']];
 const RINGC=['#6D5DD3','#3FA37E','#4A7FE0','#E0A526'];
@@ -171,9 +173,9 @@ function toast(t){const el=document.createElement('div');el.className='toast';el
 function ring(pct,label,color,size=56,track='#EEECF8',text='#1B1A2E',fs=13){const r=26,c=2*Math.PI*r,len=Math.max(0,Math.min(1,pct))*c;
   return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" role="img" aria-label="${esc(label)}"><circle cx="32" cy="32" r="${r}" fill="none" stroke="${track}" stroke-width="7"/>${len>0?`<circle cx="32" cy="32" r="${r}" fill="none" stroke="${color}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${len.toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 32 32)"/>`:''}<text x="32" y="${32+fs*0.36}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${text}" font-family="Poppins,sans-serif">${esc(label)}</text></svg>`}
 
-function stats(s){const L=topicList(s);const c={n:0,g:0,d:0,hard:0};L.forEach(t=>{c[statusOf(s,t.n)]++;if(s.flags[t.n]?.hard)c.hard++});
-  const bySec=SECS.map(sec=>{const ts=L.filter(t=>t.s===sec);return{sec,total:ts.length,done:ts.filter(t=>statusOf(s,t.n)==='d').length}}).filter(x=>x.total);
-  return{total:L.length,...c,bySec}}
+function stats(s){const L=topicList(s);const c={n:0,g:0,d:0,k:0,hard:0};L.forEach(t=>{c[statusOf(s,t.n)]++;if(s.flags[t.n]?.hard)c.hard++});
+  const bySec=SECS.map(sec=>{const ts=L.filter(t=>t.s===sec);return{sec,total:ts.length,done:ts.filter(t=>isDone(statusOf(s,t.n))).length}}).filter(x=>x.total);
+  return{total:L.length,...c,done:c.d+c.k,bySec}}
 function results(s){
   const out=[];Object.entries(s.papers).forEach(([k,p])=>{if(p.mark!==''&&p.mark!=null&&!p.unfinished){const [ser,n]=k.split('|');const [mo,yr]=ser.split(' ');out.push({date:p.date||'',label:mo[0]+yr.slice(2)+' P'+n,mark:+p.mark,outOf:+p.outOf||80,kind:'paper'})}});
   s.mocks.forEach(m=>{if(m.mark!==''&&m.mark!=null)out.push({date:m.date||'',label:m.name,mark:+m.mark,outOf:+m.outOf||80,kind:'mock'})});
@@ -218,13 +220,13 @@ function tOverview(s){
   const st=stats(s),up=upcoming(s),pay=payInfo(s),res=results(s),last=res[res.length-1],prev=res[res.length-2];
   const ll=lessonsSorted(s).find(l=>l.status==='done');
   const pinned=s.notes.filter(n=>n.pinned).sort((a,b)=>b.date.localeCompare(a.date));
-  const pct=st.total?st.d/st.total:0;
+  const pct=st.total?st.done/st.total:0;
   let revisit='';
   if(s.revision){const L=topicList(s).filter(t=>statusOf(s,t.n)==='d').map(t=>({...t,last:s.covered[t.n]||''})).sort((a,b)=>a.last.localeCompare(b.last)).slice(0,10);
     revisit=`<section class="card" style="display:flex;flex-direction:column;gap:10px"><div class="row"><h2>Due a revisit</h2><span class="small muted">Revision mode is on · longest since covered first</span></div>
     ${L.length?`<div class="lessons">${L.map(t=>`<div class="lrow"><div style="min-width:0"><b>${esc(t.n)}</b><span class="s">${t.last?'Last covered '+fmt(t.last):'Not logged in a lesson yet'}</span></div></div>`).join('')}</div>`:`<div class="empty">Nothing marked Done yet.</div>`}</section>`}
   return `<div class="grid g-tiles">
-    <section class="tile t-v" style="flex-direction:row;align-items:center;gap:14px">${ring(pct,Math.round(pct*100)+'%','#6D5DD3',64,'#fff')}<div><div class="lab">Topics done</div><div class="big">${st.d}<span> / ${st.total}</span></div></div></section>
+    <section class="tile t-v" style="flex-direction:row;align-items:center;gap:14px">${ring(pct,Math.round(pct*100)+'%','#6D5DD3',64,'#fff')}<div><div class="lab">Known or covered</div><div class="big">${st.done}<span> / ${st.total}</span></div></div></section>
     <section class="tile t-s"><div class="lab">Goal</div><div class="big">${esc(s.goal)||'–'}</div><div class="sub">Currently: ${esc(s.current)||'not set'}</div></section>
     <section class="tile t-m"><div class="lab">Latest mark</div>${last?`<div class="big">${last.mark}<span> / ${last.outOf}</span></div><div class="sub">${esc(last.label)}${prev?` · ${last.mark-prev.mark>=0?'▲':'▼'} ${Math.abs(last.mark-prev.mark)} on the one before`:''}</div>`:`<div class="big">–</div><div class="sub">No marks yet</div>`}</section>
     <section class="tile t-b"><div class="lab">${up[0]?esc(up[0].label)+' · '+fmt(up[0].date,{day:'numeric',month:'short'}):'Next date'}</div>${up[0]?`<div class="big">${daysTo(up[0].date)}<span> days</span></div>${up[1]?`<div class="sub">${esc(up[1].label)} in ${daysTo(up[1].date)} days</div>`:''}`:`<div class="big">–</div><div class="sub">No dates added</div>`}</section>
@@ -257,21 +259,22 @@ function tTopics(s){
   const st=stats(s),F=UI.filter;
   const show=t=>F==='all'||(F==='hard'?s.flags[t.n]?.hard:F==='school'?s.flags[t.n]?.school:statusOf(s,t.n)===F);
   const L=topicList(s);
-  return `<div class="row" style="flex-wrap:wrap"><div class="filters">${[['all','All'],['n','Not done'],['g','Need to go over'],['d','Done'],['hard','Finds hard'],['school','Done at school']].map(([k,l])=>`<button class="fchip ${F===k?'on':''}" data-a="filter" data-k="${k}">${l}</button>`).join('')}</div>
+  return `<div class="row" style="flex-wrap:wrap"><div class="filters">${[['all','All'],['n','Not done'],['g','Need to go over'],['d','Covered in tuition'],['k','Already knows'],['hard','Finds hard'],['school','Done at school']].map(([k,l])=>`<button class="fchip ${F===k?'on':''}" data-a="filter" data-k="${k}">${l}</button>`).join('')}</div>
     <div class="btns"><button class="switch ${s.revision?'on':''}" data-a="revision" aria-pressed="${s.revision}"><i></i>Revision mode <span class="muted">(${s.revision?'on':'off'})</span></button><button class="btn dark" data-a="addTopic">+ Add my own topic</button></div></div>
   <div class="grid g-tiles">
     <div class="tile" style="background:#fff;min-height:0"><div class="big">${st.n}</div><div class="sub muted">Not done</div></div>
     <div class="tile t-s" style="min-height:0"><div class="big">${st.g}</div><div class="sub">Need to go over</div></div>
-    <div class="tile t-m" style="min-height:0"><div class="big">${st.d}</div><div class="sub">Done</div></div>
+    <div class="tile t-m" style="min-height:0"><div class="big">${st.d}</div><div class="sub">Covered in tuition</div></div>
+    <div class="tile t-v" style="min-height:0"><div class="big">${st.k}</div><div class="sub">Already knows</div></div>
     <div class="tile t-p" style="min-height:0"><div class="big">${st.hard}</div><div class="sub">Finds hard</div></div>
   </div>
   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(420px,1fr));align-items:start">
-  ${SECS.map(sec=>{const ts=L.filter(t=>t.s===sec);if(!ts.length)return '';const vis=ts.filter(show);if(!vis.length)return '';const done=ts.filter(t=>statusOf(s,t.n)==='d').length;
+  ${SECS.map(sec=>{const ts=L.filter(t=>t.s===sec);if(!ts.length)return '';const vis=ts.filter(show);if(!vis.length)return '';const done=ts.filter(t=>isDone(statusOf(s,t.n))).length;
     return `<section class="card" style="display:flex;flex-direction:column;gap:6px;padding:18px"><div class="row" style="padding-bottom:6px"><h2>${sec}</h2><span class="chip" style="background:var(--v-l);color:var(--v-d);font-weight:600">${done} / ${ts.length}</span></div>
     ${vis.map(t=>{const f=s.flags[t.n]||{};const k=statusOf(s,t.n);return `<div class="trow"><span class="gr" title="Grade band">${esc(t.g)||'–'}</span><span class="nm" ${t.desc?`title="${esc(t.desc)}"`:''}>${esc(t.n)}</span>
       <button class="tag ${f.school?'school':'off'}" data-a="flag" data-f="school" data-n="${esc(t.n)}" aria-pressed="${!!f.school}">School</button><button class="tag ${f.hard?'hard':'off'}" data-a="flag" data-f="hard" data-n="${esc(t.n)}" aria-pressed="${!!f.hard}">Hard</button>
       <button class="status st-${k}" data-a="cycle" data-n="${esc(t.n)}">${ST[k]}</button>${t.custom?`<button class="link" style="color:var(--peach-d)" data-a="delTopic" data-n="${esc(t.n)}" aria-label="Remove ${esc(t.n)}">×</button>`:''}</div>`}).join('')}</section>`}).join('')}
-  </div><div class="small muted">Click a status to change it (Not done → Need to go over → Done). Hover a topic to see what it covers.</div>`;
+  </div><div class="small muted">Click a status to change it (Not done → Need to go over → Covered in tuition → Already knows). Hover a topic to see what it covers.</div>`;
 }
 function tPapers(s){
   const series=[...(SERIES[s.board]||[]),...(s.extraSeries||[])];
@@ -303,17 +306,17 @@ function renderSettings(){const k=getKey();return `<div class="head"><div class=
   <form data-form="key" class="btns" style="align-items:center"><input class="in" type="password" name="key" placeholder="sk-ant-…" aria-label="API key" style="flex:1;min-width:260px" autocomplete="off"><button class="btn dark">${k?'Replace key':'Save key'}</button>${k?'<button type="button" class="btn danger" data-a="delKey">Remove key</button>':''}</form></section>
   <section class="card" style="display:flex;flex-direction:column;gap:12px;max-width:640px"><h2>Backup</h2><p class="muted" style="margin:0;line-height:1.6">Everything is saved in this browser on this laptop. If the browser data is ever cleared, it's gone, so download a backup now and then.</p>
   <div class="btns"><button class="btn dark" data-a="backup">Download backup</button><label class="btn" style="display:inline-flex;align-items:center">Restore from a backup<input type="file" accept=".json,application/json" data-a="restore" style="display:none"></label></div></section>`}
-function renderSV(s){const st=stats(s),up=upcoming(s);const pct=st.total?st.d/st.total:0;
+function renderSV(s){const st=stats(s),up=upcoming(s);const pct=st.total?st.done/st.total:0;
   return `<div class="sv" role="dialog" aria-label="Student view"><button class="exit" data-a="exitSV">Exit</button><div style="max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:18px">
   <div style="display:flex;flex-wrap:wrap;gap:18px;align-items:stretch">
     <section style="flex:2 1 420px;background:#6D5DD3;color:#fff;border-radius:28px;padding:26px;display:flex;align-items:center;gap:24px;flex-wrap:wrap">${ring(pct,Math.round(pct*100)+'%','#fff',130,'rgba(255,255,255,.25)','#fff',13)}
-      <div><div style="font-size:15px;opacity:.9">Hi ${esc(s.name)}</div><h1 style="font-size:30px;font-weight:700;line-height:1.2">${st.d} of ${st.total} topics done</h1><div style="font-size:14px;opacity:.9">${s.tier==='F'?'Foundation':s.tier==='H'?'Higher':''} · ${esc(s.board)}</div></div></section>
+      <div><div style="font-size:15px;opacity:.9">Hi ${esc(s.name)}</div><h1 style="font-size:30px;font-weight:700;line-height:1.2">${st.done} of ${st.total} topics known or covered</h1><div style="font-size:14px;opacity:.9">${s.tier==='F'?'Foundation':s.tier==='H'?'Higher':''} · ${esc(s.board)}</div></div></section>
     <section style="flex:1 1 220px;display:flex;flex-direction:column;gap:12px">${up.slice(0,2).map((d,i)=>`<div class="tile ${i?'t-m':'t-b'}" style="flex:1;min-height:0"><div class="lab">${esc(d.label)} · ${fmt(d.date,{day:'numeric',month:'short'})}</div><div class="big">${daysTo(d.date)} <span>days</span></div></div>`).join('')||`<div class="tile t-b" style="flex:1"><div class="lab">No dates yet</div></div>`}</section>
     <section class="card" style="flex:1.4 1 320px;display:flex;flex-direction:column;gap:10px"><h2 style="font-size:16px">Your marks</h2>${marksChart(s,8)}</section>
   </div>
-  <div class="legend"><span class="st-d">Done</span><span class="st-g">Need to go over</span><span style="background:#fff;color:var(--grey-d)">Not done yet</span></div>
+  <div class="row" style="flex-wrap:wrap"><div class="legend"><span class="st-k">Already know</span><span class="st-d">Covered in tuition</span><span class="st-g">Need to go over</span><span style="background:#fff;color:var(--grey-d)">Not done yet</span></div><span class="small muted">Click a topic to change it</span></div>
   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(270px,1fr));align-items:start">${st.bySec.map(b=>`<section class="card" style="padding:18px;display:flex;flex-direction:column;gap:6px"><div class="row"><h2 style="font-size:15px">${b.sec}</h2><span class="small muted">${b.done} / ${b.total}</span></div>
-    ${topicList(s).filter(t=>t.s===b.sec).map(t=>`<div class="svitem st-${statusOf(s,t.n)}"><span>${esc(t.n)}</span><span style="opacity:.75;font-size:11px;font-weight:600">${esc(t.g)}</span></div>`).join('')}</section>`).join('')}</div></div></div>`}
+    ${topicList(s).filter(t=>t.s===b.sec).map(t=>`<button class="svitem st-${statusOf(s,t.n)}" style="border:none;width:100%;text-align:left;cursor:pointer" data-a="cycleSV" data-n="${esc(t.n)}" title="${ST[statusOf(s,t.n)]}"><span>${esc(t.n)}</span><span style="opacity:.75;font-size:11px;font-weight:600">${esc(t.g)}</span></button>`).join('')}</section>`).join('')}</div></div></div>`}
 
 /* ---------- modals ---------- */
 function renderModal(){const m=UI.modal,s=cur();
@@ -394,7 +397,7 @@ PAST PAPER SERIES: ${JSON.stringify(SERIES.Edexcel)} (papers 1, 2, 3; 1 is non-c
 Reply with ONLY a JSON object {"actions":[...]} and nothing else. Each action is one of:
 {"type":"lesson","student":"Name","date":"YYYY-MM-DD","status":"done|cancelled|holiday","hours":1,"topics":["exact topic names from that student's tier list"],"paper":null or {"series":"June 2019","n":1,"who":"a|m|b","mark":52 or null,"unfinished":false},"homework":"","next":"what she told the student will happen next lesson","paid":false}
 {"type":"note","student":"Name","text":"the note in the tutor's own words","pinned":false}
-{"type":"status","student":"Name","topic":"exact topic name","status":"n|g|d"}  (n not done, g need to go over, d done)
+{"type":"status","student":"Name","topic":"exact topic name","status":"n|g|d|k"}  (n not done, g need to go over, d covered in tuition, k already knows it without tuition)
 {"type":"flag","student":"Name","topic":"exact topic name","flag":"hard|school"}  (hard = finds it hard, school = done it at school)
 {"type":"date","student":"Name","label":"School mock 3","date":"YYYY-MM-DD"}
 {"type":"result","student":"Name","name":"School mock 2","date":"YYYY-MM-DD","mark":45,"outOf":80,"grade":"5"}
@@ -460,7 +463,8 @@ const A={
     if(UI.modal.type==='lesson'){if(k==='status'){UI.modal.draft.status=d.k;const box=document.querySelector('[data-done]');box.style.display=d.k==='done'?'flex':'none'}else{UI.modal.draft.who=d.k}}else UI.modal.who=d.k;return 'keep'},
   pickT:d=>{UI.modal.draft.topics.push(d.n);const i=document.getElementById('tsearch');i.value='';drawPicker();i.focus();return 'keep'},
   unpickT:d=>{UI.modal.draft.topics=UI.modal.draft.topics.filter(n=>n!==d.n);drawPicker();return 'keep'},
-  cycle:d=>{const s=cur();const k=statusOf(s,d.n);s.topics[d.n]={n:'g',g:'d',d:'n'}[k];save()},
+  cycleSV:d=>{const s=cur();const k=statusOf(s,d.n);s.topics[d.n]=ORDER[(ORDER.indexOf(k)+1)%ORDER.length];save()},
+  cycle:d=>{const s=cur();const k=statusOf(s,d.n);s.topics[d.n]=ORDER[(ORDER.indexOf(k)+1)%ORDER.length];save()},
   flag:d=>{const s=cur();const f=s.flags[d.n]=s.flags[d.n]||{};f[d.f]=!f[d.f];save()},
   revision:()=>{const s=cur();s.revision=!s.revision;save()},
   addTopic:()=>{UI.modal={type:'topic'}},
