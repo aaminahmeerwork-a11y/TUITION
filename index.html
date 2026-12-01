@@ -15,7 +15,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 a{color:var(--v-d)}
 h1,h2,h3{margin:0}
-.layout{display:flex;gap:20px;min-height:100vh;padding:20px;align-items:flex-start}
+.layout{display:flex;gap:20px;min-height:100vh;padding:20px;align-items:flex-start;background-attachment:fixed}
 nav.side{width:230px;flex-shrink:0;background:#fff;border-radius:28px;padding:22px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:20px;min-height:calc(100vh - 40px)}
 .brand{display:flex;align-items:center;gap:10px;padding:0 8px 20px;font-weight:700;font-size:20px}
 .brand i{width:36px;height:36px;border-radius:12px;background:var(--v);display:flex;align-items:center;justify-content:center}
@@ -126,11 +126,13 @@ textarea.in{resize:vertical;min-height:76px;font-weight:400;width:100%}
 .res:hover{background:var(--v-l)}
 .foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 /* student view */
-.sv{position:fixed;inset:0;z-index:30;overflow:auto;background:linear-gradient(180deg,#E4DEFB 0,#EEECF8 280px);padding:28px}
+.sv{position:fixed;inset:0;z-index:30;overflow:auto;padding:28px}
 .sv .exit{position:fixed;top:16px;right:16px;padding:8px 14px;border-radius:99px;border:none;background:rgba(255,255,255,.75);font-size:12px;color:var(--mute)}
 .svitem span:last-child{white-space:nowrap}.svitem{padding:8px 12px;border-radius:12px;font-size:13px;display:flex;justify-content:space-between;gap:8px}
+.keyl{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mute)}.keyl i{width:10px;height:10px;border-radius:50%;display:inline-block}
 .legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;font-weight:600}
 .legend span{padding:5px 12px;border-radius:99px}
+.stmenu{display:flex;gap:4px;flex-wrap:wrap}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;font-size:14px;z-index:40}
 </style>
 </head>
@@ -141,8 +143,8 @@ const SEED_DATA={"F":[["Number","Types of Numbers","Integers, primes, squares, c
 
 const KEY='tuition-app-v1';
 const SECS=['Number','Algebra','Graphs','Ratio','Geometry','Trigonometry','Probability','Statistics'];
-const ST={n:'Not done',g:'Need to go over',d:'Covered in tuition',k:'Already knows'};
-const ORDER=['n','g','d','k'];
+const ST={g:'Need to go over',d:'Covered in tuition',k:'Already knows'};
+const ORDER=['g','d','k'];
 const isDone=k=>k==='d'||k==='k';
 const WHO={a:'Alone',m:'With me',b:'Both'};
 const AVC=[['#E4DEFB','#3F31A3'],['#D7EEE6','#1E6B4E'],['#FBEFC4','#7A5A00'],['#DCE8FB','#234C9A'],['#FBE0D4','#7A4430']];
@@ -150,6 +152,16 @@ const RINGC=['#6D5DD3','#3FA37E','#4A7FE0','#E0A526'];
 const BARC=['#E4DEFB','#DCE8FB','#D7EEE6','#FBEFC4','#FBE0D4'];
 const SERIES={Edexcel:['June 2017','June 2018','June 2019','June 2022','June 2023','June 2024','June 2025','Nov 2017','Nov 2018','Nov 2019','Nov 2020','Nov 2021','Nov 2022','Nov 2023','Nov 2024']};
 const TOPICS={F:SEED_DATA.F.map(([s,n,desc,g])=>({s,n,desc,g})),H:SEED_DATA.H.map(([s,n,desc,g])=>({s,n,desc,g}))};
+const THEMES={lavender:{name:'Lavender',a:'#6D5DD3',l:'#E4DEFB',d:'#3F31A3',bg:'#EEECF8'},mint:{name:'Mint',a:'#23785A',l:'#D7EEE6',d:'#1E6B4E',bg:'#E8F3EE'},peach:{name:'Peach',a:'#C25A35',l:'#FBE0D4',d:'#7A4430',bg:'#FBEEE8'},sky:{name:'Sky',a:'#2F64C8',l:'#DCE8FB',d:'#234C9A',bg:'#E9EFFA'},rose:{name:'Rose',a:'#B3446F',l:'#F9D5E5',d:'#7E2A4C',bg:'#FAECF2'},butter:{name:'Butter',a:'#8A6400',l:'#FBEFC4',d:'#6A5523',bg:'#FAF3DE'}};
+const PATTERNS={none:'Plain',dots:'Dots',waves:'Waves',grid:'Grid',stars:'Stars'};
+function hexA(h,al){const n=parseInt(h.slice(1),16);return `rgba(${n>>16},${(n>>8)&255},${n&255},${al})`}
+function svgUrl(s){return `url('data:image/svg+xml,${encodeURIComponent(s)}')`}
+function themeOf(s){const t=THEMES[s?.theme]||THEMES.lavender;const c=hexA(t.a,.13);const p=s?.pattern||'none';let img='none',size='auto';
+  if(p==='dots'){img=`radial-gradient(${c} 1.6px, transparent 1.8px)`;size='22px 22px'}
+  if(p==='grid'){img=`linear-gradient(${c} 1px, transparent 1px),linear-gradient(90deg, ${c} 1px, transparent 1px)`;size='28px 28px'}
+  if(p==='waves'){img=svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="60" height="24"><path d="M0 12 Q15 2 30 12 T60 12" fill="none" stroke="${t.a}" stroke-opacity=".16" stroke-width="1.6"/></svg>`);size='60px 24px'}
+  if(p==='stars'){img=svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="46" height="46"><path d="M12 6l1.6 4.4L18 12l-4.4 1.6L12 18l-1.6-4.4L6 12l4.4-1.6z" fill="${t.a}" fill-opacity=".14"/><path d="M34 28l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6-2.6-1 2.6-1z" fill="${t.a}" fill-opacity=".14"/></svg>`);size='46px 46px'}
+  return {...t,style:`--v:${t.a};--v-l:${t.l};--v-d:${t.d};background-color:${t.bg};background-image:${img};background-size:${size}`}}
 const uid=()=>Math.random().toString(36).slice(2,10);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const todayISO=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
@@ -162,39 +174,46 @@ const money=n=>'£'+(Math.round(n*100)/100).toFixed(n%1?2:0);
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
 if(!S||!S.students)S={students:[]};
-const UI={sid:S.students[0]?.id,tab:'overview',page:'student',modal:null,filter:'all',sv:false};
+const UI={sid:S.students[0]?.id,tab:'overview',page:'student',modal:null,filter:'all',sv:false,menu:null};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Could not save – browser storage is full or blocked')}}
 const cur=()=>S.students.find(s=>s.id===UI.sid);
 const topicList=s=>s.tier?[...TOPICS[s.tier],...s.custom.map(c=>({s:c.s,n:c.n,desc:'',g:c.g||'',custom:true}))]:[];
-const statusOf=(s,n)=>s.topics[n]||'n';
-function avatar(s,size){const i=S.students.indexOf(s)%AVC.length;const [b,c]=AVC[i<0?0:i];return `<span class="av" style="background:${b};color:${c}">${esc((s.name||'?')[0].toUpperCase())}</span>`}
+const statusOf=(s,n)=>{const k=s.topics[n];return ST[k]?k:'g'};
+function avatar(s,size){const t=themeOf(s);return `<span class="av" style="background:${t.l};color:${t.d}">${esc((s.name||'?')[0].toUpperCase())}</span>`}
+const UNDO={fn:null,timer:0};
+function undoToast(t,fn){document.querySelectorAll('.toast.u').forEach(e=>e.remove());UNDO.fn=fn;const el=document.createElement('div');el.className='toast u';el.style.display='flex';el.style.alignItems='center';el.style.gap='14px';el.innerHTML=`<span>${esc(t)}</span><button data-a="undo" style="border:none;background:#fff;color:#1B1A2E;border-radius:99px;padding:5px 12px;font-weight:600;font-size:13px">Undo</button>`;document.body.appendChild(el);clearTimeout(UNDO.timer);UNDO.timer=setTimeout(()=>{el.remove();UNDO.fn=null},6000)}
 function toast(t){const el=document.createElement('div');el.className='toast';el.textContent=t;document.body.appendChild(el);setTimeout(()=>el.remove(),2200)}
 
 function ring(pct,label,color,size=56,track='#EEECF8',text='#1B1A2E',fs=13){const r=26,c=2*Math.PI*r,len=Math.max(0,Math.min(1,pct))*c;
   return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" role="img" aria-label="${esc(label)}"><circle cx="32" cy="32" r="${r}" fill="none" stroke="${track}" stroke-width="7"/>${len>0?`<circle cx="32" cy="32" r="${r}" fill="none" stroke="${color}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${len.toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 32 32)"/>`:''}<text x="32" y="${32+fs*0.36}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${text}" font-family="Poppins,sans-serif">${esc(label)}</text></svg>`}
 
-function stats(s){const L=topicList(s);const c={n:0,g:0,d:0,k:0,hard:0};L.forEach(t=>{c[statusOf(s,t.n)]++;if(s.flags[t.n]?.hard)c.hard++});
+function stats(s){const L=topicList(s);const c={g:0,d:0,k:0};L.forEach(t=>{c[statusOf(s,t.n)]++});
   const bySec=SECS.map(sec=>{const ts=L.filter(t=>t.s===sec);return{sec,total:ts.length,done:ts.filter(t=>isDone(statusOf(s,t.n))).length}}).filter(x=>x.total);
   return{total:L.length,...c,done:c.d+c.k,bySec}}
 function results(s){
   const out=[];Object.entries(s.papers).forEach(([k,p])=>{if(p.mark!==''&&p.mark!=null&&!p.unfinished){const [ser,n]=k.split('|');const [mo,yr]=ser.split(' ');out.push({date:p.date||'',label:mo[0]+yr.slice(2)+' P'+n,mark:+p.mark,outOf:+p.outOf||80,kind:'paper'})}});
   s.mocks.forEach(m=>{if(m.mark!==''&&m.mark!=null)out.push({date:m.date||'',label:m.name,mark:+m.mark,outOf:+m.outOf||80,kind:'mock'})});
   return out.sort((a,b)=>a.date.localeCompare(b.date))}
+function applyPaper(s,key,{who,mark,date,unfinished}){const p=s.papers[key];
+  if(p&&who==='m'&&(p.who==='a'||p.who==='b')){s.papers[key]={...p,who:'b',mark2:mark,date2:date,unfinished};return}
+  if(p&&who==='a'&&p.who==='b'){s.papers[key]={...p,mark,date,unfinished};return}
+  s.papers[key]={who,mark,mark2:'',outOf:p?.outOf||80,date,unfinished}}
+const hasMark=v=>v!==''&&v!=null;
 function lessonsSorted(s){return [...s.lessons].sort((a,b)=>b.date.localeCompare(a.date))}
-function lessonCharge(s,l){return l.status==='done'?(+s.rate||0)*(+l.hours||1):0}
-function payInfo(s){const done=s.lessons.filter(l=>l.status==='done');const unpaid=done.filter(l=>!l.paid);return{done:done.length,paid:done.length-unpaid.length,unpaid,owed:unpaid.reduce((a,l)=>a+lessonCharge(s,l),0)}}
+function lessonCharge(s,l){if(l.status!=='done'||l.free)return 0;return (l.charge!==''&&l.charge!=null)?+l.charge:(+s.rate||0)*(+l.hours||1)}
+function payInfo(s){const done=s.lessons.filter(l=>l.status==='done'&&lessonCharge(s,l)>0);const unpaid=done.filter(l=>!l.paid);return{done:done.length,paid:done.length-unpaid.length,unpaid,owed:unpaid.reduce((a,l)=>a+lessonCharge(s,l),0)}}
 function upcoming(s){return s.dates.filter(d=>d.date&&daysTo(d.date)>=0).sort((a,b)=>a.date.localeCompare(b.date))}
 
 /* ---------- render ---------- */
 function render(){
   const app=document.getElementById('app');
   const s=cur();
-  app.innerHTML=`<div class="layout">${renderNav()}<main>${UI.page==='settings'?renderSettings():s?renderStudent(s):`<div class="card" style="display:flex;flex-direction:column;gap:12px;max-width:640px"><h2>No students yet</h2><p class="muted" style="margin:0">Add a student with the button on the left, or load your starting data in Settings.</p><button class="btn dark" style="align-self:flex-start" data-a="settings">Go to Settings</button></div>`}</main></div>${UI.modal?renderModal():''}${UI.sv&&s?renderSV(s):''}`;
+  const th=themeOf(UI.page==='settings'?null:s);
+  app.innerHTML=`<div class="layout" style="${esc(th.style)}">${renderNav()}<main>${UI.page==='settings'?renderSettings():s?renderStudent(s):`<div class="card" style="display:flex;flex-direction:column;gap:12px;max-width:640px"><h2>No students yet</h2><p class="muted" style="margin:0">Add a student with the button on the left, or load your starting data in Settings.</p><button class="btn dark" style="align-self:flex-start" data-a="settings">Go to Settings</button></div>`}</main></div>${UI.modal?renderModal():''}${UI.sv&&s?renderSV(s):''}`;
   if(UI.modal&&UI.modal.type==='lesson')drawPicker();
 }
 function renderNav(){return `<nav class="side" aria-label="Students">
   <div class="brand"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M7 9v5c0 1.5 2.5 3 5 3s5-1.5 5-3V9"/></svg></i>Tuition</div>
-  <button class="btn v" style="margin:0 4px 16px;display:flex;align-items:center;justify-content:center;gap:8px" data-a="dump"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>Brain dump</button>
   <div class="navlabel">Students</div>
   ${S.students.map(s=>`<button class="stu ${UI.page==='student'&&s.id===UI.sid?'on':''}" data-a="pick" data-id="${s.id}">${avatar(s)}${esc(s.name)}<small>${s.year?'Y'+esc(s.year):''}</small></button>`).join('')}
   <button class="addstu" data-a="addStudent">+ Add student</button>
@@ -207,116 +226,109 @@ function renderStudent(s){
     ${s.year?`<span class="chip" style="background:var(--v-l);color:var(--v-d)">Year ${esc(s.year)}</span>`:''}
     ${tierName?`<span class="chip" style="background:var(--mint);color:var(--mint-d)">${tierName}</span>`:`<span class="chip">Tier not set</span>`}
     <span class="chip" style="background:var(--sky);color:var(--sky-d)">${esc(s.board)}</span>
-    ${s.slot?`<span class="chip">${esc(s.slot)}</span>`:''}${s.school?`<span class="chip">${esc(s.school)}</span>`:''}
-    <span class="chip">${money(+s.rate||0)} / hour</span></div></div></div>
+    ${s.slot?`<span class="chip">${esc(s.slot)}</span>`:''}${s.school?`<span class="chip">${esc(s.school)}</span>`:''}</div></div></div>
     <div class="btns"><button class="btn" data-a="editStudent">Edit details</button><button class="btn" data-a="studentView">Student view</button><button class="btn dark" data-a="logLesson">+ Log lesson</button></div></div>
   <div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" class="tab ${UI.tab===k?'on':''}" data-a="tab" data-k="${k}">${l}</button>`).join('')}</div>
   ${({overview:tOverview,lessons:tLessons,topics:tTopics,papers:tPapers,notes:tNotes,payments:tPayments})[UI.tab](s)}`;
 }
-function marksChart(s,max=10){const r=results(s).slice(-max);if(!r.length)return `<div class="empty">No marks yet. Add a past paper or mock mark and it shows here.</div>`;
-  return `<div class="bars">${r.map((x,i)=>{const h=Math.max(8,Math.round(x.mark/x.outOf*140));const last=i===r.length-1;const col=x.kind==='mock'?'#1B1A2E':last?'#6D5DD3':BARC[i%BARC.length];
-    return `<div class="bar" title="${esc(x.label)} ${fmtY(x.date)}"><span class="val" style="${last?'background:#6D5DD3':''}">${x.mark}</span><div class="col" style="height:${h}px;background:${col}"></div><span class="x">${esc(x.label)}</span></div>`}).join('')}</div>`}
+function marksChart(s,max=10){const r=results(s).slice(-max);if(!r.length)return `<div class="empty">No marks yet</div>`;
+  return `<div class="bars">${r.map((x,i)=>{const h=Math.max(8,Math.round(x.mark/x.outOf*140));const last=i===r.length-1;const T=themeOf(s);const col=x.kind==='mock'?'#1B1A2E':last?T.a:T.l;
+    return `<div class="bar" title="${esc(x.label)} ${fmtY(x.date)}"><span class="val" style="${last?'background:'+T.a:''}">${x.mark}</span><div class="col" style="height:${h}px;background:${col}"></div><span class="x">${esc(x.label)}</span></div>`}).join('')}</div>`}
 function tOverview(s){
   const st=stats(s),up=upcoming(s),pay=payInfo(s),res=results(s),last=res[res.length-1],prev=res[res.length-2];
   const ll=lessonsSorted(s).find(l=>l.status==='done');
   const pinned=s.notes.filter(n=>n.pinned).sort((a,b)=>b.date.localeCompare(a.date));
   const pct=st.total?st.done/st.total:0;
-  let revisit='';
-  if(s.revision){const L=topicList(s).filter(t=>statusOf(s,t.n)==='d').map(t=>({...t,last:s.covered[t.n]||''})).sort((a,b)=>a.last.localeCompare(b.last)).slice(0,10);
-    revisit=`<section class="card" style="display:flex;flex-direction:column;gap:10px"><div class="row"><h2>Due a revisit</h2><span class="small muted">Revision mode is on · longest since covered first</span></div>
-    ${L.length?`<div class="lessons">${L.map(t=>`<div class="lrow"><div style="min-width:0"><b>${esc(t.n)}</b><span class="s">${t.last?'Last covered '+fmt(t.last):'Not logged in a lesson yet'}</span></div></div>`).join('')}</div>`:`<div class="empty">Nothing marked Done yet.</div>`}</section>`}
   return `<div class="grid g-tiles">
-    <section class="tile t-v" style="flex-direction:row;align-items:center;gap:14px">${ring(pct,Math.round(pct*100)+'%','#6D5DD3',64,'#fff')}<div><div class="lab">Known or covered</div><div class="big">${st.done}<span> / ${st.total}</span></div></div></section>
+    <section class="tile t-v" style="flex-direction:row;align-items:center;gap:14px">${ring(pct,Math.round(pct*100)+'%',themeOf(s).a,64,'#fff')}<div><div class="lab">Known or covered</div><div class="big">${st.done}<span> / ${st.total}</span></div></div></section>
     <section class="tile t-s"><div class="lab">Goal</div><div class="big">${esc(s.goal)||'–'}</div><div class="sub">Currently: ${esc(s.current)||'not set'}</div></section>
-    <section class="tile t-m"><div class="lab">Latest mark</div>${last?`<div class="big">${last.mark}<span> / ${last.outOf}</span></div><div class="sub">${esc(last.label)}${prev?` · ${last.mark-prev.mark>=0?'▲':'▼'} ${Math.abs(last.mark-prev.mark)} on the one before`:''}</div>`:`<div class="big">–</div><div class="sub">No marks yet</div>`}</section>
+    <section class="tile t-m"><div class="lab">Latest mark</div>${last?`<div class="big">${last.mark}<span> / ${last.outOf}</span></div><div class="sub">${esc(last.label)}${prev?` · ${last.mark-prev.mark>=0?'▲':'▼'} ${Math.abs(last.mark-prev.mark)}`:''}</div>`:`<div class="big">–</div><div class="sub">No marks yet</div>`}</section>
     <section class="tile t-b"><div class="lab">${up[0]?esc(up[0].label)+' · '+fmt(up[0].date,{day:'numeric',month:'short'}):'Next date'}</div>${up[0]?`<div class="big">${daysTo(up[0].date)}<span> days</span></div>${up[1]?`<div class="sub">${esc(up[1].label)} in ${daysTo(up[1].date)} days</div>`:''}`:`<div class="big">–</div><div class="sub">No dates added</div>`}</section>
     <section class="tile t-p"><div class="lab">Unpaid</div><div class="big">${pay.unpaid.length}<span> lesson${pay.unpaid.length===1?'':'s'}</span></div><div class="sub">${pay.unpaid.length?money(pay.owed)+' owed':'All paid'}</div></section>
   </div>
   <div class="grid g-2">
     <section class="card next" style="display:flex;flex-direction:column;gap:10px"><span class="pill-lab">${ll?'From last lesson · '+fmt(ll.date):'Next lesson'}</span>
-      ${ll&&(ll.next||ll.homework)?`<div style="font-size:18px;font-weight:600;line-height:1.4;white-space:pre-wrap">${esc(ll.next)||'No next-lesson note'}</div>${ll.homework?`<div style="font-size:14px;opacity:.92">Homework set: ${esc(ll.homework)}</div>`:''}`:`<div style="font-size:16px;opacity:.95">${ll?'No next-lesson note on the last lesson.':'Log a lesson and what you said about next time shows here.'}</div>`}</section>
-    <section class="card" style="display:flex;flex-direction:column;gap:10px">${pinned.length?pinned.map(n=>`<div class="row"><span class="small muted" style="font-weight:600">Pinned note · ${fmt(n.date,{day:'numeric',month:'short'})}</span><button class="btn ghost sm" data-a="pin" data-id="${n.id}">Unpin</button></div><div style="line-height:1.55;white-space:pre-wrap">${esc(n.text)}</div>`).join('<hr style="border:none;border-top:1px solid var(--line);width:100%">'):`<div class="row"><span class="small muted" style="font-weight:600">Pinned note</span><button class="btn ghost sm" data-a="addNote">+ Add note</button></div><div class="empty">Pin a note from the Notes tab and it stays here.</div>`}</section>
+      ${ll&&(ll.next||ll.homework)?`<div style="font-size:18px;font-weight:600;line-height:1.4;white-space:pre-wrap">${esc(ll.next)||'No next-lesson note'}</div>${ll.homework?`<div style="font-size:14px;opacity:.92">Homework set: ${esc(ll.homework)}</div>`:''}`:`<div style="font-size:16px;opacity:.95">${ll?'No next-lesson note':'No lessons yet'}</div>`}</section>
+    <section class="card" style="display:flex;flex-direction:column;gap:10px">${pinned.length?pinned.map(n=>`<div class="row"><span class="small muted" style="font-weight:600">Pinned note · ${fmt(n.date,{day:'numeric',month:'short'})}</span><button class="btn ghost sm" data-a="pin" data-id="${n.id}">Unpin</button></div><div style="line-height:1.55;white-space:pre-wrap">${esc(n.text)}</div>`).join('<hr style="border:none;border-top:1px solid var(--line);width:100%">'):`<div class="row"><span class="small muted" style="font-weight:600">Pinned note</span><button class="btn ghost sm" data-a="addNote">+ Add note</button></div><div class="empty">No pinned note</div>`}</section>
   </div>
-  ${revisit}
   <div class="grid g-2">
-    <section class="card" style="display:flex;flex-direction:column;gap:14px"><div class="row"><h2>Marks</h2><span class="small muted">Past papers and mocks · dark bars are mocks</span></div>${marksChart(s)}</section>
-    <section class="card" style="display:flex;flex-direction:column;gap:14px"><h2>Topics by section</h2>${st.bySec.length?`<div class="rings">${st.bySec.map((b,i)=>`<div>${ring(b.total?b.done/b.total:0,b.done+'/'+b.total,RINGC[i%4])}<div>${b.sec==='Trigonometry'?'Trig':b.sec}</div></div>`).join('')}</div>`:`<div class="empty">Set her tier in Edit details to load the topic list.</div>`}</section>
+    <section class="card" style="display:flex;flex-direction:column;gap:14px"><div class="row"><h2>Marks</h2><span class="keyl"><i style="background:var(--v)"></i>Past paper<i style="background:#1B1A2E;margin-left:10px"></i>Mock</span></div>${marksChart(s)}</section>
+    <section class="card" style="display:flex;flex-direction:column;gap:14px"><h2>Topics by section</h2>${st.bySec.length?`<div class="rings">${st.bySec.map((b,i)=>`<div>${ring(b.total?b.done/b.total:0,b.done+'/'+b.total,RINGC[i%4])}<div>${b.sec==='Trigonometry'?'Trig':b.sec}</div></div>`).join('')}</div>`:`<div class="empty">No tier set</div>`}</section>
   </div>
   <section class="card" style="display:flex;flex-direction:column;gap:10px"><div class="row"><h2>Recent lessons</h2><button class="link" data-a="tab" data-k="lessons">See all</button></div>${lessonTiles(s,4)}</section>`;
 }
-function lessonTiles(s,n){const L=lessonsSorted(s).slice(0,n);if(!L.length)return `<div class="empty">No lessons logged yet.</div>`;
-  return `<div class="lessons">${L.map(l=>{const [b,c]=l.status==='done'?(l.paid?['#D7EEE6','#1E6B4E']:['#FBE0D4','#7A4430']):['#ECEAF2','#5F5C78'];
-    const title=l.status!=='done'?(l.status==='cancelled'?'Cancelled':'Holiday'):l.paper?`${l.paper.series} P${l.paper.n} (${WHO[l.paper.who]?.toLowerCase()||''})`:(l.topics[0]||'Lesson');
-    const sub=l.status!=='done'?'No lesson':[l.paper?l.topics.join(', '):l.topics.slice(1).join(', '),l.paid?'Paid':'Unpaid'].filter(Boolean).join(' · ');
+function lessonTiles(s,n){const L=lessonsSorted(s).slice(0,n);if(!L.length)return `<div class="empty">No lessons yet</div>`;
+  return `<div class="lessons">${L.map(l=>{const chg=lessonCharge(s,l);const [b,c]=l.status==='done'?(l.paid||!chg?['#D7EEE6','#1E6B4E']:['#FBE0D4','#7A4430']):['#ECEAF2','#5F5C78'];
+    const title=l.status!=='done'?(l.status==='cancelled'?'Cancelled':'Holiday'):l.paper?`${l.paper.series} P${l.paper.n} (${WHO[l.paper.who]?.toLowerCase()||''})`:(l.topics[0]||(l.notes?l.notes.split('\n')[0].slice(0,40):'Lesson'));
+    const sub=l.status!=='done'?'No lesson':[l.paper?l.topics.join(', '):l.topics.slice(1).join(', '),!chg?'Free':l.paid?'Paid':'Unpaid'].filter(Boolean).join(' · ');
     return `<button class="lrow" data-a="editLesson" data-id="${l.id}"><span class="d" style="background:${b};color:${c}">${pd(l.date).getDate()}<small>${fmt(l.date,{month:'short'})}</small></span><div style="min-width:0"><b>${esc(title)}</b><span class="s">${esc(sub)}</span></div></button>`}).join('')}</div>`}
 function tLessons(s){const L=lessonsSorted(s);
   return `<section class="card" style="display:flex;flex-direction:column;gap:6px"><div class="row" style="margin-bottom:6px"><h2>All lessons</h2><button class="btn dark sm" data-a="logLesson">+ Log lesson</button></div>
   ${L.length?`<div class="list">${L.map(l=>`<div class="li"><div style="min-width:0"><b style="font-weight:600">${fmt(l.date)}</b> ${l.status!=='done'?`<span class="muted">· ${l.status==='cancelled'?'Cancelled':'Holiday'}</span>`:`· ${l.hours||1}h${l.topics.length?' · '+esc(l.topics.join(', ')):''}${l.paper?` · ${esc(l.paper.series)} P${l.paper.n} (${WHO[l.paper.who]})${l.paper.mark!==''&&l.paper.mark!=null?' '+l.paper.mark+'/80':''}`:''}`}
-    ${l.homework?`<div class="small muted">Homework: ${esc(l.homework)}</div>`:''}${l.next?`<div class="small muted">Next lesson: ${esc(l.next)}</div>`:''}</div>
-    <div class="btns" style="flex-shrink:0">${l.status==='done'?`<span class="small" style="font-weight:600;color:${l.paid?'var(--mint-d)':'var(--peach-d)'}">${l.paid?'Paid':'Unpaid'}</span>`:''}<button class="btn ghost sm" data-a="editLesson" data-id="${l.id}">Edit</button></div></div>`).join('')}</div>`:`<div class="empty">No lessons logged yet.</div>`}</section>`}
+    ${l.homework?`<div class="small muted">Homework: ${esc(l.homework)}</div>`:''}${l.next?`<div class="small muted">Next lesson: ${esc(l.next)}</div>`:''}${l.notes?`<div class="small muted" style="white-space:pre-wrap">Notes: ${esc(l.notes)}</div>`:''}</div>
+    <div class="btns" style="flex-shrink:0;align-items:center">${l.status==='done'?(lessonCharge(s,l)>0?`<span class="small" style="font-weight:600;color:${l.paid?'var(--mint-d)':'var(--peach-d)'}">${money(lessonCharge(s,l))} · ${l.paid?'Paid':'Unpaid'}</span>`:`<span class="small muted" style="font-weight:600">Free</span>`):''}<button class="btn ghost sm" data-a="editLesson" data-id="${l.id}">Edit</button></div></div>`).join('')}</div>`:`<div class="empty">No lessons yet</div>`}</section>`}
 function tTopics(s){
-  if(!s.tier)return `<section class="card"><h2>No topic list yet</h2><p class="muted">Choose Foundation or Higher in Edit details and her topic list appears here.</p><button class="btn dark" data-a="editStudent">Edit details</button></section>`;
+  if(!s.tier)return `<section class="card" style="display:flex;flex-direction:column;gap:12px;align-items:flex-start"><h2>No tier set</h2><button class="btn dark" data-a="editStudent">Edit details</button></section>`;
   const st=stats(s),F=UI.filter;
-  const show=t=>F==='all'||(F==='hard'?s.flags[t.n]?.hard:F==='school'?s.flags[t.n]?.school:statusOf(s,t.n)===F);
+  const show=t=>F==='all'||statusOf(s,t.n)===F;
   const L=topicList(s);
-  return `<div class="row" style="flex-wrap:wrap"><div class="filters">${[['all','All'],['n','Not done'],['g','Need to go over'],['d','Covered in tuition'],['k','Already knows'],['hard','Finds hard'],['school','Done at school']].map(([k,l])=>`<button class="fchip ${F===k?'on':''}" data-a="filter" data-k="${k}">${l}</button>`).join('')}</div>
-    <div class="btns"><button class="switch ${s.revision?'on':''}" data-a="revision" aria-pressed="${s.revision}"><i></i>Revision mode <span class="muted">(${s.revision?'on':'off'})</span></button><button class="btn dark" data-a="addTopic">+ Add my own topic</button></div></div>
+  return `<div class="row" style="flex-wrap:wrap"><div class="filters">${[['all','All'],['g','Need to go over'],['d','Covered in tuition'],['k','Already knows']].map(([k,l])=>`<button class="fchip ${F===k?'on':''}" data-a="filter" data-k="${k}">${l}</button>`).join('')}</div>
+    <div class="btns"><button class="btn dark" data-a="addTopic">+ Add my own topic</button></div></div>
   <div class="grid g-tiles">
-    <div class="tile" style="background:#fff;min-height:0"><div class="big">${st.n}</div><div class="sub muted">Not done</div></div>
     <div class="tile t-s" style="min-height:0"><div class="big">${st.g}</div><div class="sub">Need to go over</div></div>
     <div class="tile t-m" style="min-height:0"><div class="big">${st.d}</div><div class="sub">Covered in tuition</div></div>
     <div class="tile t-v" style="min-height:0"><div class="big">${st.k}</div><div class="sub">Already knows</div></div>
-    <div class="tile t-p" style="min-height:0"><div class="big">${st.hard}</div><div class="sub">Finds hard</div></div>
   </div>
   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(420px,1fr));align-items:start">
   ${SECS.map(sec=>{const ts=L.filter(t=>t.s===sec);if(!ts.length)return '';const vis=ts.filter(show);if(!vis.length)return '';const done=ts.filter(t=>isDone(statusOf(s,t.n))).length;
     return `<section class="card" style="display:flex;flex-direction:column;gap:6px;padding:18px"><div class="row" style="padding-bottom:6px"><h2>${sec}</h2><span class="chip" style="background:var(--v-l);color:var(--v-d);font-weight:600">${done} / ${ts.length}</span></div>
-    ${vis.map(t=>{const f=s.flags[t.n]||{};const k=statusOf(s,t.n);return `<div class="trow"><span class="gr" title="Grade band">${esc(t.g)||'–'}</span><span class="nm" ${t.desc?`title="${esc(t.desc)}"`:''}>${esc(t.n)}</span>
-      <button class="tag ${f.school?'school':'off'}" data-a="flag" data-f="school" data-n="${esc(t.n)}" aria-pressed="${!!f.school}">School</button><button class="tag ${f.hard?'hard':'off'}" data-a="flag" data-f="hard" data-n="${esc(t.n)}" aria-pressed="${!!f.hard}">Hard</button>
-      <button class="status st-${k}" data-a="cycle" data-n="${esc(t.n)}">${ST[k]}</button>${t.custom?`<button class="link" style="color:var(--peach-d)" data-a="delTopic" data-n="${esc(t.n)}" aria-label="Remove ${esc(t.n)}">×</button>`:''}</div>`}).join('')}</section>`}).join('')}
-  </div><div class="small muted">Click a status to change it (Not done → Need to go over → Covered in tuition → Already knows). Hover a topic to see what it covers.</div>`;
+    ${vis.map(t=>{const k=statusOf(s,t.n);return `<div class="trow"><span class="gr" title="Grade band">${esc(t.g)||'–'}</span><span class="nm" ${t.desc?`title="${esc(t.desc)}"`:''}>${esc(t.n)}</span>
+      ${UI.menu===t.n?`<span class="stmenu">${ORDER.map(o=>`<button class="status st-${o}" style="min-width:0;${o===k?'outline:2px solid #1B1A2E':''}" data-a="setSt" data-n="${esc(t.n)}" data-k="${o}">${ST[o]}</button>`).join('')}</span>`:`<button class="status st-${k}" data-a="menu" data-n="${esc(t.n)}" aria-haspopup="true">${ST[k]}</button>`}${t.custom?`<button class="link" style="color:var(--peach-d)" data-a="delTopic" data-n="${esc(t.n)}" aria-label="Remove ${esc(t.n)}">×</button>`:''}</div>`}).join('')}</section>`}).join('')}
+  </div>`;
 }
 function tPapers(s){
   const series=[...(SERIES[s.board]||[]),...(s.extraSeries||[])];
   const tl=s.tier||'';
   const cell=(ser,n)=>{const p=s.papers[ser+'|'+n];if(!p)return `<button class="pcell w-x" data-a="paper" data-k="${esc(ser+'|'+n)}"><b>–</b><span>Not done</span></button>`;
-    return `<button class="pcell w-${p.who||'x'}" data-a="paper" data-k="${esc(ser+'|'+n)}"><b>${p.unfinished?'In progress':(p.mark!==''&&p.mark!=null?p.mark+' / '+(p.outOf||80):'Done')}</b><span>${WHO[p.who]||''}${p.date?' · '+fmt(p.date,{day:'numeric',month:'short'}):''}</span></button>`};
+    const big=p.unfinished?'In progress':p.who==='b'?`${hasMark(p.mark)?p.mark:'–'} · ${hasMark(p.mark2)?p.mark2:'–'}`:(hasMark(p.mark)?p.mark+' / '+(p.outOf||80):'Done');
+    return `<button class="pcell w-${p.who||'x'}" data-a="paper" data-k="${esc(ser+'|'+n)}"><b>${big}</b><span>${p.who==='b'?'Alone · With me':(WHO[p.who]||'')}${p.date?' · '+fmt(p.date,{day:'numeric',month:'short'}):''}</span></button>`};
   return `<section class="card" style="display:flex;flex-direction:column;gap:14px"><div class="row" style="flex-wrap:wrap"><h2>Past papers${tl?' · '+(tl==='F'?'Foundation':'Higher'):''}</h2><div class="legend"><span class="w-a">Alone</span><span class="w-m">With me</span><span class="w-b">Both</span></div></div>
     ${series.length?`<div style="overflow-x:auto"><div class="pgrid"><span class="small muted" style="font-weight:600;padding:4px">Series</span><span class="small muted" style="font-weight:600;padding:4px">Paper 1 · non-calc</span><span class="small muted" style="font-weight:600;padding:4px">Paper 2 · calc</span><span class="small muted" style="font-weight:600;padding:4px">Paper 3 · calc</span>
-    ${series.map(ser=>`<span style="font-size:14px;font-weight:600;padding:12px 4px">${esc(ser)}</span>${[1,2,3].map(n=>cell(ser,n)).join('')}`).join('')}</div></div>`:`<div class="empty">No series listed for ${esc(s.board)} yet. Add them with the button below.</div>`}
-    <div class="row"><span class="small muted">Click a box to add or change it.</span><button class="btn ghost sm" data-a="addSeries">+ Add a series</button></div></section>
+    ${series.map(ser=>`<span style="font-size:14px;font-weight:600;padding:12px 4px">${esc(ser)}</span>${[1,2,3].map(n=>cell(ser,n)).join('')}`).join('')}</div></div>`:`<div class="empty">No series for ${esc(s.board)} yet</div>`}
+    <div class="row" style="justify-content:flex-end"><button class="btn ghost sm" data-a="addSeries">+ Add a series</button></div></section>
   <section class="card" style="display:flex;flex-direction:column;gap:8px"><div class="row"><h2>Mocks and other results</h2><button class="btn dark sm" data-a="mock">+ Add result</button></div>
-    ${s.mocks.length?`<div class="list">${[...s.mocks].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(m=>`<div class="li"><div><b style="font-weight:600">${esc(m.name)}</b> <span class="muted">· ${fmtY(m.date)||'No date'}</span></div><div class="btns" style="align-items:center"><span style="font-weight:600">${m.mark!==''&&m.mark!=null?m.mark+' / '+(m.outOf||80):''}${m.grade?' · Grade '+esc(m.grade):''}</span><button class="btn ghost sm" data-a="mock" data-id="${m.id}">Edit</button></div></div>`).join('')}</div>`:`<div class="empty">No mock results yet.</div>`}</section>
+    ${s.mocks.length?`<div class="list">${[...s.mocks].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(m=>`<div class="li"><div><b style="font-weight:600">${esc(m.name)}</b> <span class="muted">· ${fmtY(m.date)||'No date'}</span></div><div class="btns" style="align-items:center"><span style="font-weight:600">${m.mark!==''&&m.mark!=null?m.mark+' / '+(m.outOf||80):''}${m.grade?' · Grade '+esc(m.grade):''}</span><button class="btn ghost sm" data-a="mock" data-id="${m.id}">Edit</button></div></div>`).join('')}</div>`:`<div class="empty">No results yet</div>`}</section>
   <section class="card" style="display:flex;flex-direction:column;gap:8px"><div class="row"><h2>Key dates</h2><button class="btn dark sm" data-a="date">+ Add a date</button></div>
-    ${s.dates.length?`<div class="list">${[...s.dates].sort((a,b)=>a.date.localeCompare(b.date)).map(d=>{const n=daysTo(d.date);return `<div class="li"><div><b style="font-weight:600">${esc(d.label)}</b> <span class="muted">· ${fmtY(d.date)}</span></div><div class="btns" style="align-items:center"><span class="small" style="font-weight:600;color:${n<0?'var(--mute)':'var(--v-d)'}">${n<0?'Passed':n===0?'Today':n+' days'}</span><button class="btn ghost sm" data-a="date" data-id="${d.id}">Edit</button></div></div>`}).join('')}</div>`:`<div class="empty">Add mock dates as she tells you.</div>`}</section>`;
+    ${s.dates.length?`<div class="list">${[...s.dates].sort((a,b)=>a.date.localeCompare(b.date)).map(d=>{const n=daysTo(d.date);return `<div class="li"><div><b style="font-weight:600">${esc(d.label)}</b> <span class="muted">· ${fmtY(d.date)}</span></div><div class="btns" style="align-items:center"><span class="small" style="font-weight:600;color:${n<0?'var(--mute)':'var(--v-d)'}">${n<0?'Passed':n===0?'Today':n+' days'}</span><button class="btn ghost sm" data-a="date" data-id="${d.id}">Edit</button></div></div>`}).join('')}</div>`:`<div class="empty">No dates yet</div>`}</section>`;
 }
-function tNotes(s){const N=[...s.notes].sort((a,b)=>(b.pinned-a.pinned)||b.date.localeCompare(a.date));
-  return `<section class="card" style="display:flex;flex-direction:column;gap:12px"><div class="row"><h2>Notes</h2><span class="small muted">Only you see these</span></div>
-  <form data-form="note" style="display:flex;flex-direction:column;gap:10px"><textarea class="in" name="text" placeholder="How is she doing? What does she need to work on?" aria-label="New note" required></textarea><div class="row"><label style="display:flex;align-items:center;gap:8px;font-size:14px"><input type="checkbox" name="pinned" style="width:18px;height:18px;accent-color:#6D5DD3"> Pin to overview</label><button class="btn dark sm">Add note</button></div></form>
-  ${N.map(n=>`<div class="note ${n.pinned?'pin':''}"><div class="row"><span class="small" style="font-weight:600">${fmtY(n.date)}${n.pinned?' · Pinned':''}</span><div class="btns"><button class="btn sm" data-a="pin" data-id="${n.id}">${n.pinned?'Unpin':'Pin'}</button><button class="btn sm danger" data-a="delNote" data-id="${n.id}">Delete</button></div></div><p>${esc(n.text)}</p></div>`).join('')||'<div class="empty">No notes yet.</div>'}</section>`}
+function tNotes(s){
+  const N=[...s.notes.map(n=>({...n,kind:'note'})),...s.lessons.filter(l=>l.notes).map(l=>({id:l.id,date:l.date,text:l.notes,pinned:false,kind:'lesson'}))].sort((a,b)=>(b.pinned-a.pinned)||b.date.localeCompare(a.date));
+  return `<section class="card" style="display:flex;flex-direction:column;gap:12px"><h2>Notes</h2>
+  <form data-form="sdump" style="display:flex;flex-direction:column;gap:10px"><textarea class="in" name="text" style="min-height:120px" placeholder="Write anything" aria-label="New note" required></textarea><div class="row"><label class="f" style="flex-direction:row;align-items:center;gap:10px">Date<input class="in" type="date" name="date" value="${todayISO()}"></label><button class="btn dark">Save</button></div></form>
+  ${N.map(n=>`<div class="note ${n.pinned?'pin':''}"><div class="row"><span class="small" style="font-weight:600">${fmtY(n.date)}${n.kind==='lesson'?' · From lesson':''}${n.pinned?' · Pinned':''}</span><div class="btns">${n.kind==='lesson'?`<button class="btn sm" data-a="editLesson" data-id="${n.id}">Open lesson</button>`:`<button class="btn sm" data-a="pin" data-id="${n.id}">${n.pinned?'Unpin':'Pin'}</button><button class="btn sm danger" data-a="delNote" data-id="${n.id}">Delete</button>`}</div></div><p>${esc(n.text)}</p></div>`).join('')||'<div class="empty">No notes yet</div>'}</section>`}
 function tPayments(s){const p=payInfo(s);const pct=p.done?p.paid/p.done:0;
-  const now=todayISO().slice(0,7);let all=0,allPaid=0,allOwed=0;S.students.forEach(x=>x.lessons.forEach(l=>{if(l.status==='done'&&l.date.slice(0,7)===now){all++;if(l.paid)allPaid++;else allOwed+=lessonCharge(x,l)}}));
+  const now=todayISO().slice(0,7);let all=0,allPaid=0,allOwed=0;S.students.forEach(x=>x.lessons.forEach(l=>{if(l.status==='done'&&l.date.slice(0,7)===now&&lessonCharge(x,l)>0){all++;if(l.paid)allPaid++;else allOwed+=lessonCharge(x,l)}}));
   return `<div class="grid g-2" style="align-items:start"><section class="card" style="display:flex;flex-direction:column;gap:16px"><h2>${esc(s.name)}'s payments</h2>
-    <div style="display:flex;align-items:center;gap:18px">${ring(pct,p.paid+'/'+p.done,'#6D5DD3',110,'#FBE0D4','#1B1A2E',12)}<div style="display:flex;flex-direction:column;gap:6px;font-size:14px"><div>Paid · ${p.paid}</div><div>Unpaid · ${p.unpaid.length}</div><div class="muted small">Rate ${money(+s.rate||0)} an hour</div></div></div>
+    <div style="display:flex;align-items:center;gap:18px">${ring(pct,p.paid+'/'+p.done,themeOf(s).a,110,'#FBE0D4','#1B1A2E',12)}<div style="display:flex;flex-direction:column;gap:6px;font-size:14px"><div>Paid · ${p.paid}</div><div>Unpaid · ${p.unpaid.length}</div></div></div>
     <div class="tile t-p" style="min-height:0;flex-direction:row;justify-content:space-between;align-items:center"><div><div class="lab">Owed</div><div class="big">${money(p.owed)}</div></div>${p.unpaid.length?`<button class="btn dark sm" data-a="payAll">Mark all paid</button>`:''}</div>
-    ${p.unpaid.length?`<div class="list">${p.unpaid.sort((a,b)=>a.date.localeCompare(b.date)).map(l=>`<div class="li"><span>${fmt(l.date)} · ${l.hours||1}h · ${money(lessonCharge(s,l))}</span><button class="btn ghost sm" data-a="payOne" data-id="${l.id}">Mark paid</button></div>`).join('')}</div>`:''}</section>
+    ${p.unpaid.length?`<div class="list">${p.unpaid.sort((a,b)=>a.date.localeCompare(b.date)).map(l=>`<div class="li"><span>${fmt(l.date)} · ${money(lessonCharge(s,l))}</span><button class="btn ghost sm" data-a="payOne" data-id="${l.id}">Mark paid</button></div>`).join('')}</div>`:''}</section>
     <section class="card next" style="display:flex;flex-direction:column;gap:6px"><div style="opacity:.9;font-size:13px">All students · ${new Date().toLocaleDateString('en-GB',{month:'long'})}</div><div style="font-size:26px;font-weight:700">${all} lesson${all===1?'':'s'}</div><div style="opacity:.9;font-size:14px">${allPaid} paid · ${money(allOwed)} still owed</div></section></div>`}
 function renderSettings(){const k=getKey();return `<div class="head"><div class="who"><h1>Settings</h1></div></div>
-  <section class="card" style="display:flex;flex-direction:column;gap:12px;max-width:640px"><h2>AI key for Brain dump</h2><p class="muted" style="margin:0;line-height:1.6">${k?'A key is saved in this browser (ending '+esc(k.slice(-4))+').':'Paste your Anthropic API key (it starts with sk-ant-). It is saved only in this browser, never in the app file on GitHub.'}</p>
+  <section class="card" style="display:flex;flex-direction:column;gap:12px;max-width:640px"><h2>AI key for Notes</h2><p class="muted" style="margin:0">${k?'Key saved, ending '+esc(k.slice(-4)):'Anthropic key (sk-ant-…)'}</p>
   <form data-form="key" class="btns" style="align-items:center"><input class="in" type="password" name="key" placeholder="sk-ant-…" aria-label="API key" style="flex:1;min-width:260px" autocomplete="off"><button class="btn dark">${k?'Replace key':'Save key'}</button>${k?'<button type="button" class="btn danger" data-a="delKey">Remove key</button>':''}</form></section>
-  <section class="card" style="display:flex;flex-direction:column;gap:12px;max-width:640px"><h2>Backup</h2><p class="muted" style="margin:0;line-height:1.6">Everything is saved in this browser on this laptop. If the browser data is ever cleared, it's gone, so download a backup now and then.</p>
+  <section class="card" style="display:flex;flex-direction:column;gap:12px;max-width:640px"><h2>Backup</h2>
   <div class="btns"><button class="btn dark" data-a="backup">Download backup</button><label class="btn" style="display:inline-flex;align-items:center">Restore from a backup<input type="file" accept=".json,application/json" data-a="restore" style="display:none"></label></div></section>`}
-function renderSV(s){const st=stats(s),up=upcoming(s);const pct=st.total?st.done/st.total:0;
-  return `<div class="sv" role="dialog" aria-label="Student view"><button class="exit" data-a="exitSV">Exit</button><div style="max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:18px">
+function renderSV(s){const st=stats(s),up=upcoming(s);const pct=st.total?st.done/st.total:0;const th=themeOf(s);
+  return `<div class="sv" role="dialog" aria-label="Student view" style="${esc(th.style)}"><button class="exit" data-a="exitSV">Exit</button><div style="max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:18px">
   <div style="display:flex;flex-wrap:wrap;gap:18px;align-items:stretch">
-    <section style="flex:2 1 420px;background:#6D5DD3;color:#fff;border-radius:28px;padding:26px;display:flex;align-items:center;gap:24px;flex-wrap:wrap">${ring(pct,Math.round(pct*100)+'%','#fff',130,'rgba(255,255,255,.25)','#fff',13)}
+    <section style="flex:2 1 420px;background:var(--v);color:#fff;border-radius:28px;padding:26px;display:flex;align-items:center;gap:24px;flex-wrap:wrap">${ring(pct,Math.round(pct*100)+'%','#fff',130,'rgba(255,255,255,.25)','#fff',13)}
       <div><div style="font-size:15px;opacity:.9">Hi ${esc(s.name)}</div><h1 style="font-size:30px;font-weight:700;line-height:1.2">${st.done} of ${st.total} topics known or covered</h1><div style="font-size:14px;opacity:.9">${s.tier==='F'?'Foundation':s.tier==='H'?'Higher':''} · ${esc(s.board)}</div></div></section>
     <section style="flex:1 1 220px;display:flex;flex-direction:column;gap:12px">${up.slice(0,2).map((d,i)=>`<div class="tile ${i?'t-m':'t-b'}" style="flex:1;min-height:0"><div class="lab">${esc(d.label)} · ${fmt(d.date,{day:'numeric',month:'short'})}</div><div class="big">${daysTo(d.date)} <span>days</span></div></div>`).join('')||`<div class="tile t-b" style="flex:1"><div class="lab">No dates yet</div></div>`}</section>
     <section class="card" style="flex:1.4 1 320px;display:flex;flex-direction:column;gap:10px"><h2 style="font-size:16px">Your marks</h2>${marksChart(s,8)}</section>
   </div>
-  <div class="row" style="flex-wrap:wrap"><div class="legend"><span class="st-k">Already know</span><span class="st-d">Covered in tuition</span><span class="st-g">Need to go over</span><span style="background:#fff;color:var(--grey-d)">Not done yet</span></div><span class="small muted">Click a topic to change it</span></div>
+  <div class="row" style="flex-wrap:wrap"><div class="legend"><span class="st-k">Already know</span><span class="st-d">Covered in tuition</span><span class="st-g">Need to go over</span></div></div>
   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(270px,1fr));align-items:start">${st.bySec.map(b=>`<section class="card" style="padding:18px;display:flex;flex-direction:column;gap:6px"><div class="row"><h2 style="font-size:15px">${b.sec}</h2><span class="small muted">${b.done} / ${b.total}</span></div>
-    ${topicList(s).filter(t=>t.s===b.sec).map(t=>`<button class="svitem st-${statusOf(s,t.n)}" style="border:none;width:100%;text-align:left;cursor:pointer" data-a="cycleSV" data-n="${esc(t.n)}" title="${ST[statusOf(s,t.n)]}"><span>${esc(t.n)}</span><span style="opacity:.75;font-size:11px;font-weight:600">${esc(t.g)}</span></button>`).join('')}</section>`).join('')}</div></div></div>`}
+    ${topicList(s).filter(t=>t.s===b.sec).map(t=>{const k=statusOf(s,t.n);return `<button class="svitem st-${k}" style="border:none;width:100%;text-align:left;cursor:pointer" data-a="menu" data-n="${esc(t.n)}" title="${ST[k]}"><span>${esc(t.n)}</span><span style="opacity:.75;font-size:11px;font-weight:600">${esc(t.g)}</span></button>${UI.menu===t.n?`<div class="stmenu" style="padding:2px 0 6px">${ORDER.map(o=>`<button class="status st-${o}" style="min-width:0;flex:1;${o===k?'outline:2px solid #1B1A2E':''}" data-a="setSt" data-n="${esc(t.n)}" data-k="${o}">${o==='k'?'Already know':ST[o]}</button>`).join('')}</div>`:''}`}).join('')}</section>`).join('')}</div></div></div>`}
 
 /* ---------- modals ---------- */
 function renderModal(){const m=UI.modal,s=cur();
@@ -326,16 +338,21 @@ function renderModal(){const m=UI.modal,s=cur();
       <div class="f" style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--grey-d)">Lesson<div class="seg" data-seg="status">${[['done','Happened'],['cancelled','Cancelled'],['holiday','Holiday']].map(([k,t])=>`<button type="button" class="${l.status===k?'on':''}" data-a="seg" data-k="${k}">${t}</button>`).join('')}</div></div>
       <label class="f">Length<select class="in" name="hours">${[1,1.5,2].map(h=>`<option value="${h}" ${+l.hours===h?'selected':''}>${h} hour${h>1?'s':''}</option>`).join('')}</select></label></div></div>
     <div data-done style="display:${l.status!=='done'?'none':'flex'};flex-direction:column;gap:14px">
-    <div class="sec" style="background:var(--v-l)"><h3>Topics covered</h3><input class="in" style="background:#fff" type="search" id="tsearch" placeholder="Type to find a topic…" aria-label="Search topics" autocomplete="off"><div id="picker"></div><div class="small" style="color:var(--v-d)">These get marked Done on her topic list when you save.</div></div>
-    <div class="sec" style="background:var(--mint)"><h3>Past paper <span class="small" style="font-weight:400">optional</span></h3><div class="fields">
+    <div class="sec" style="background:var(--v-l)"><h3>Topics covered</h3><input class="in" style="background:#fff" type="search" id="tsearch" placeholder="Find a topic" aria-label="Search topics" autocomplete="off"><div id="picker"></div></div>
+    <div class="sec" style="background:var(--mint)"><h3>Past paper</h3><div class="fields">
       <label class="f">Paper<select class="in" style="background:#fff" name="paper"><option value="">None</option>${(SERIES[s.board]||[]).concat(s.extraSeries||[]).map(ser=>[1,2,3].map(n=>`<option value="${esc(ser)}|${n}" ${l.paper&&l.paper.series===ser&&+l.paper.n===n?'selected':''}>${esc(ser)} · Paper ${n}${s.tier?s.tier:''}</option>`).join('')).join('')}</select></label>
-      <div class="f" style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--grey-d)">Who did it<div class="seg" style="background:#fff" data-seg="who">${Object.entries(WHO).map(([k,t])=>`<button type="button" class="${(l.paper?.who||'m')===k?'on':''}" data-a="seg" data-k="${k}">${t}</button>`).join('')}</div></div>
+      <div class="f" style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--grey-d)">Who did it<div class="seg" style="background:#fff" data-seg="who">${Object.entries({a:'Alone',m:'With me'}).map(([k,t])=>`<button type="button" class="${((l.paper?.who==='a')?'a':'m')===k?'on':''}" data-a="seg" data-k="${k}">${t}</button>`).join('')}</div></div>
       <label class="f">Mark<span style="display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink)"><input class="in" style="background:#fff;width:64px;text-align:center" name="mark" inputmode="numeric" value="${l.paper?.mark??''}"> / 80</span></label>
       <label style="display:flex;align-items:center;gap:8px;font-size:14px;padding-bottom:12px"><input type="checkbox" name="unfinished" ${l.paper?.unfinished?'checked':''} style="width:18px;height:18px"> Not finished yet</label></div></div>
-    <div class="grid g-2"><label class="sec" style="background:var(--butter)"><h3>Homework set</h3><textarea class="in" style="background:#fff" name="homework">${esc(l.homework)}</textarea></label><label class="sec" style="background:var(--sky)"><h3>Next lesson</h3><textarea class="in" style="background:#fff" name="next" placeholder="What you told her will happen next time">${esc(l.next)}</textarea></label></div>
+    <div class="grid g-2"><label class="sec" style="background:var(--butter)"><h3>Homework set</h3><textarea class="in" style="background:#fff" name="homework">${esc(l.homework)}</textarea></label><label class="sec" style="background:var(--sky)"><h3>Next lesson</h3><textarea class="in" style="background:#fff" name="next" placeholder="">${esc(l.next)}</textarea></label></div>
     </div>
-    <div class="sec foot" style="flex-direction:row"><label style="display:flex;align-items:center;gap:10px;font-size:15px;font-weight:500"><input type="checkbox" name="paid" ${l.paid?'checked':''} style="width:20px;height:20px;accent-color:#6D5DD3"> Paid · <span id="charge">${money((+s.rate||0)*(+l.hours||1))}</span></label><div class="btns"><button type="button" class="btn ghost" data-a="close">Cancel</button><button class="btn dark">Save lesson</button></div></div></form></div>`}
-  if(m.type==='student'){const x=m.id?s:{name:'',year:'',tier:'',board:'Edexcel',school:'',slot:'',rate:25,goal:'',current:''};
+    <label class="sec"><h3>Notes</h3><textarea class="in" name="notes" style="min-height:110px">${esc(l.notes||'')}</textarea></label>
+    <div class="sec foot" style="flex-direction:row"><div data-done style="display:${l.status!=='done'?'none':'flex'};align-items:center;gap:18px;flex-wrap:wrap">
+      <label class="f" style="flex-direction:row;align-items:center;gap:8px">Price £<input class="in" name="charge" id="chargeIn" inputmode="decimal" style="width:80px" value="${l.free?0:(hasMark(l.charge)?l.charge:(+s.rate||0)*(+l.hours||1))}" ${l.free?'disabled':''} data-edited="${hasMark(l.charge)&&m.id?'1':''}"></label>
+      <label style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500"><input type="checkbox" name="free" id="freeIn" ${l.free?'checked':''} style="width:18px;height:18px;accent-color:var(--v)"> Free (trial)</label>
+      <label style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500"><input type="checkbox" name="paid" id="paidIn" ${l.paid?'checked':''} ${l.free?'disabled':''} style="width:18px;height:18px;accent-color:var(--v)"> Paid</label></div>
+    <div class="btns" style="margin-left:auto"><button type="button" class="btn ghost" data-a="close">Cancel</button><button class="btn dark">Save lesson</button></div></div></form></div>`}
+  if(m.type==='student'){const used=S.students.map(z=>z.theme);const x=m.id?s:{name:'',year:'',tier:'',board:'Edexcel',school:'',slot:'',rate:25,goal:'',current:'',theme:Object.keys(THEMES).find(k=>!used.includes(k))||'lavender',pattern:'dots'};
     return `<div class="scrim"><form class="modal narrow" data-form="student"><h1>${m.id?'Edit details':'Add a student'}</h1><div class="sec">
     <label class="f">Name<input class="in" name="name" value="${esc(x.name)}" required></label>
     <div class="fields"><label class="f">Year<input class="in" name="year" value="${esc(x.year)}" style="width:90px" placeholder="11"></label>
@@ -343,19 +360,20 @@ function renderModal(){const m=UI.modal,s=cur();
     <label class="f">Exam board<select class="in" name="board">${['Edexcel','AQA','OCR'].map(b=>`<option ${x.board===b?'selected':''}>${b}</option>`).join('')}</select></label></div>
     <div class="fields"><label class="f">Goal grade<input class="in" name="goal" value="${esc(x.goal)}" style="width:130px"></label><label class="f">Currently<input class="in" name="current" value="${esc(x.current)}" style="width:130px"></label><label class="f">Rate per hour (£)<input class="in" name="rate" inputmode="decimal" value="${esc(x.rate)}" style="width:110px"></label></div>
     <label class="f">Lesson day and time<input class="in" name="slot" value="${esc(x.slot)}" placeholder="Saturdays 11am"></label>
-    <label class="f">School<input class="in" name="school" value="${esc(x.school)}"></label></div>
+    <label class="f">School<input class="in" name="school" value="${esc(x.school)}"></label>
+    <div class="fields"><label class="f">Colour<select class="in" name="theme">${Object.entries(THEMES).map(([k,t])=>`<option value="${k}" ${(x.theme||'lavender')===k?'selected':''}>${t.name}</option>`).join('')}</select></label><label class="f">Pattern<select class="in" name="pattern">${Object.entries(PATTERNS).map(([k,t])=>`<option value="${k}" ${(x.pattern||'none')===k?'selected':''}>${t}</option>`).join('')}</select></label></div></div>
     <div class="foot">${m.id?`<button type="button" class="btn danger" data-a="delStudent">Delete student</button>`:'<span></span>'}<div class="btns"><button type="button" class="btn ghost" data-a="close">Cancel</button><button class="btn dark">Save</button></div></div></form></div>`}
   if(m.type==='paper'){const [ser,n]=m.key.split('|');const p=s.papers[m.key]||{who:'m',mark:'',outOf:80,date:todayISO(),unfinished:false};
     return `<div class="scrim"><form class="modal narrow" data-form="paper"><div><div class="small muted">${esc(s.name)}</div><h1>${esc(ser)} · Paper ${n}</h1></div><div class="sec">
     <div class="f" style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--grey-d)">Who did it<div class="seg" data-seg="who">${Object.entries(WHO).map(([k,t])=>`<button type="button" class="${(p.who||'m')===k?'on':''}" data-a="seg" data-k="${k}">${t}</button>`).join('')}</div></div>
-    <div class="fields"><label class="f">Mark<input class="in" name="mark" inputmode="numeric" value="${p.mark??''}" style="width:80px"></label><label class="f">Out of<input class="in" name="outOf" inputmode="numeric" value="${p.outOf||80}" style="width:80px"></label><label class="f">Date<input class="in" type="date" name="date" value="${p.date||''}"></label></div>
+    <div class="fields"><label class="f"><span id="m1lab">${p.who==='b'?'Alone mark':'Mark'}</span><input class="in" name="mark" inputmode="numeric" value="${p.mark??''}" style="width:80px"></label><label class="f" data-mark2 style="display:${p.who==='b'?'flex':'none'}">With me mark<input class="in" name="mark2" inputmode="numeric" value="${p.mark2??''}" style="width:80px"></label><label class="f">Out of<input class="in" name="outOf" inputmode="numeric" value="${p.outOf||80}" style="width:80px"></label><label class="f">Date<input class="in" type="date" name="date" value="${p.date||''}"></label></div>
     <label style="display:flex;align-items:center;gap:8px;font-size:14px"><input type="checkbox" name="unfinished" ${p.unfinished?'checked':''} style="width:18px;height:18px"> Not finished yet</label></div>
     <div class="foot">${s.papers[m.key]?`<button type="button" class="btn danger" data-a="clearPaper">Clear</button>`:'<span></span>'}<div class="btns"><button type="button" class="btn ghost" data-a="close">Cancel</button><button class="btn dark">Save</button></div></div></form></div>`}
   if(m.type==='mock'){const x=s.mocks.find(k=>k.id===m.id)||{name:'',date:todayISO(),mark:'',outOf:80,grade:''};
     return `<div class="scrim"><form class="modal narrow" data-form="mock"><h1>${m.id?'Edit result':'Add a result'}</h1><div class="sec">
     <label class="f">Name<input class="in" name="name" value="${esc(x.name)}" placeholder="School mock 2" required></label>
     <div class="fields"><label class="f">Date<input class="in" type="date" name="date" value="${x.date||''}"></label><label class="f">Mark<input class="in" name="mark" inputmode="numeric" value="${x.mark??''}" style="width:80px"></label><label class="f">Out of<input class="in" name="outOf" inputmode="numeric" value="${x.outOf||80}" style="width:80px"></label><label class="f">Grade<input class="in" name="grade" value="${esc(x.grade)}" style="width:80px"></label></div>
-    <div class="small muted">If you add a grade, her "Currently" grade updates to it.</div></div>
+</div>
     <div class="foot">${m.id?`<button type="button" class="btn danger" data-a="delMock">Delete</button>`:'<span></span>'}<div class="btns"><button type="button" class="btn ghost" data-a="close">Cancel</button><button class="btn dark">Save</button></div></div></form></div>`}
   if(m.type==='date'){const x=s.dates.find(k=>k.id===m.id)||{label:'',date:''};
     return `<div class="scrim"><form class="modal narrow" data-form="date"><h1>${m.id?'Edit date':'Add a date'}</h1><div class="sec"><label class="f">What is it<input class="in" name="label" value="${esc(x.label)}" placeholder="School mock 3" required></label><label class="f">Date<input class="in" type="date" name="date" value="${x.date}" required></label></div>
@@ -363,14 +381,14 @@ function renderModal(){const m=UI.modal,s=cur();
   if(m.type==='topic')return `<div class="scrim"><form class="modal narrow" data-form="topic"><h1>Add my own topic</h1><div class="sec"><label class="f">Section<select class="in" name="s">${SECS.map(x=>`<option>${x}</option>`).join('')}</select></label><label class="f">Topic name<input class="in" name="n" required></label><label class="f">Grade band (optional)<input class="in" name="g" placeholder="4-5" style="width:110px"></label></div>
     <div class="foot"><span></span><div class="btns"><button type="button" class="btn ghost" data-a="close">Cancel</button><button class="btn dark">Add</button></div></div></form></div>`;
   if(m.type==='dump'){
-    if(m.stage==='write')return `<div class="scrim"><form class="modal" data-form="dump"><div><h1>Brain dump</h1><div class="small muted">Type anything about any student. The AI sorts it, then shows you what it will do before anything saves.</div></div>
-      <div class="sec"><textarea class="in" name="text" style="min-height:200px" placeholder="e.g. Maira did June 2019 P1 with me, 52/80, struggled with circle theorems. Set her bounds homework. Told her we'll do P2 next week. Alesha's mum paid for this week." required>${esc(m.text||'')}</textarea>
-      <label class="f" style="flex-direction:row;align-items:center;gap:10px">Date these happened<input class="in" type="date" name="date" value="${m.date||todayISO()}"></label></div>
+    if(m.stage==='write')return `<div class="scrim"><form class="modal" data-form="dump"><div><div class="small muted">${esc(s.name)}</div><h1>Notes</h1></div>
+      <div class="sec"><textarea class="in" name="text" style="min-height:200px" placeholder="Write anything" required>${esc(m.text||'')}</textarea>
+      <label class="f" style="flex-direction:row;align-items:center;gap:10px">Date<input class="in" type="date" name="date" value="${m.date||todayISO()}"></label></div>
       ${m.error?`<div class="sec" style="background:var(--peach);color:var(--peach-d)">${esc(m.error)}</div>`:''}
-      <div class="foot"><span></span><div class="btns"><button type="button" class="btn ghost" data-a="close">Cancel</button><button class="btn dark">Sort it</button></div></div></form></div>`;
-    if(m.stage==='busy')return `<div class="scrim"><div class="modal narrow" style="align-items:center;text-align:center;padding:40px"><h1>Sorting…</h1><div class="muted">Working out where everything goes.</div></div></div>`;
-    return `<div class="scrim"><form class="modal" data-form="dumpApply"><div><h1>Here's what I'll do</h1><div class="small muted">Untick anything that's wrong. Nothing saves until you click Confirm.</div></div>
-      <div class="sec">${m.actions.length?m.actions.map((x,i)=>`<label style="display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:${x.ok?'#F8F7FC':'var(--peach)'}"><input type="checkbox" name="a${i}" ${x.ok?'checked':'disabled'} style="width:18px;height:18px;margin-top:3px;accent-color:#6D5DD3"><div style="min-width:0"><div style="font-weight:600;font-size:14px">${esc(x.title)}</div><div class="small muted" style="white-space:pre-wrap">${esc(x.detail)}</div></div></label>`).join(''):'<div class="empty">The AI didn’t find anything to save.</div>'}</div>
+      <div class="foot"><span></span><div class="btns"><button type="button" class="btn ghost" data-a="close">Cancel</button><button class="btn dark">Save</button></div></div></form></div>`;
+    if(m.stage==='busy')return `<div class="scrim"><div class="modal narrow" style="align-items:center;text-align:center;padding:40px"><h1>Sorting…</h1></div></div>`;
+    return `<div class="scrim"><form class="modal" data-form="dumpApply"><div><div class="small muted">${esc(s.name)}</div><h1>Check before saving</h1></div>
+      <div class="sec">${m.actions.length?m.actions.map((x,i)=>`<label style="display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:${x.ok?'#F8F7FC':'var(--peach)'}"><input type="checkbox" name="a${i}" ${x.ok?'checked':'disabled'} style="width:18px;height:18px;margin-top:3px;accent-color:#6D5DD3"><div style="min-width:0"><div style="font-weight:600;font-size:14px">${esc(x.title)}</div><div class="small muted" style="white-space:pre-wrap">${esc(x.detail)}</div></div></label>`).join(''):'<div class="empty">Nothing to save</div>'}</div>
       <div class="foot"><button type="button" class="btn ghost" data-a="dumpBack">Back to my text</button><div class="btns"><button type="button" class="btn ghost" data-a="close">Cancel</button><button class="btn dark">Confirm</button></div></div></form></div>`;
   }
   if(m.type==='series')return `<div class="scrim"><form class="modal narrow" data-form="series"><h1>Add a series</h1><div class="sec"><label class="f">Series name<input class="in" name="name" placeholder="June 2026" required></label></div>
@@ -380,43 +398,42 @@ function renderModal(){const m=UI.modal,s=cur();
 function drawPicker(){const s=cur(),m=UI.modal,el=document.getElementById('picker');if(!el)return;const q=(document.getElementById('tsearch')?.value||'').trim().toLowerCase();
   const chosen=m.draft.topics;
   const res=q?topicList(s).filter(t=>t.n.toLowerCase().includes(q)&&!chosen.includes(t.n)).slice(0,30):[];
-  el.innerHTML=`<div class="picks" style="margin-bottom:${res.length?'10px':'0'}">${chosen.map(n=>`<span class="pick">${esc(n)}<button type="button" data-a="unpickT" data-n="${esc(n)}" aria-label="Remove ${esc(n)}">×</button></span>`).join('')||(q?'':'<span class="small" style="color:var(--v-d)">No topics picked yet.</span>')}</div>
-  ${res.length?`<div class="results">${res.map(t=>`<button type="button" class="res" data-a="pickT" data-n="${esc(t.n)}"><span>${esc(t.n)}</span><span class="muted">${t.s} · ${esc(t.g)}</span></button>`).join('')}</div>`:q?'<div class="small" style="color:var(--v-d)">No matching topic.</div>':''}`}
+  el.innerHTML=`<div class="picks" style="margin-bottom:${res.length?'10px':'0'}">${chosen.map(n=>`<span class="pick">${esc(n)}<button type="button" data-a="unpickT" data-n="${esc(n)}" aria-label="Remove ${esc(n)}">×</button></span>`).join('')||(q?'':'')}</div>
+  ${res.length?`<div class="results">${res.map(t=>`<button type="button" class="res" data-a="pickT" data-n="${esc(t.n)}"><span>${esc(t.n)}</span><span class="muted">${t.s} · ${esc(t.g)}</span></button>`).join('')}</div>`:q?'<div class="small" style="color:var(--v-d)">No match</div>':''}`}
 
 /* ---------- brain dump AI ---------- */
 const AIKEY='tuition-ai-key';
 const AIMODEL='claude-haiku-5-5';
 function getKey(){try{return localStorage.getItem(AIKEY)||''}catch(e){return ''}}
-function dumpPrompt(date){
+function dumpPrompt(date,focus){
   const studs=S.students.map(s=>({name:s.name,year:s.year,tier:s.tier==='F'?'Foundation':s.tier==='H'?'Higher':'not set',board:s.board,custom_topics:s.custom.map(c=>c.n),unpaid_lessons:s.lessons.filter(l=>l.status==='done'&&!l.paid).map(l=>l.date)}));
-  return `You sort a maths tutor's quick notes into her tuition app. Today is ${todayISO()}. Unless the text says otherwise, things happened on ${date}.
+  return `You sort a maths tutor's quick notes into her tuition app. Today is ${todayISO()}. Unless the text says otherwise, things happened on ${date}. These notes are about the student ${focus} unless another student is named.
 STUDENTS: ${JSON.stringify(studs)}
 FOUNDATION TOPICS: ${JSON.stringify(TOPICS.F.map(t=>t.n))}
 HIGHER TOPICS: ${JSON.stringify(TOPICS.H.map(t=>t.n))}
 PAST PAPER SERIES: ${JSON.stringify(SERIES.Edexcel)} (papers 1, 2, 3; 1 is non-calculator)
 Reply with ONLY a JSON object {"actions":[...]} and nothing else. Each action is one of:
-{"type":"lesson","student":"Name","date":"YYYY-MM-DD","status":"done|cancelled|holiday","hours":1,"topics":["exact topic names from that student's tier list"],"paper":null or {"series":"June 2019","n":1,"who":"a|m|b","mark":52 or null,"unfinished":false},"homework":"","next":"what she told the student will happen next lesson","paid":false}
+{"type":"lesson","student":"Name","date":"YYYY-MM-DD","status":"done|cancelled|holiday","hours":1,"topics":["exact topic names from that student's tier list"],"paper":null or {"series":"June 2019","n":1,"who":"a|m","mark":52 or null,"unfinished":false},"homework":"","next":"what she told the student will happen next lesson","notes":"any other notes about this lesson","charge":null or a number of pounds if she says a different price,"free":false,"paid":false}
 {"type":"note","student":"Name","text":"the note in the tutor's own words","pinned":false}
-{"type":"status","student":"Name","topic":"exact topic name","status":"n|g|d|k"}  (n not done, g need to go over, d covered in tuition, k already knows it without tuition)
-{"type":"flag","student":"Name","topic":"exact topic name","flag":"hard|school"}  (hard = finds it hard, school = done it at school)
+{"type":"status","student":"Name","topic":"exact topic name","status":"g|d|k"}  (g need to go over, d covered in tuition, k already knows it without tuition)
 {"type":"date","student":"Name","label":"School mock 3","date":"YYYY-MM-DD"}
 {"type":"result","student":"Name","name":"School mock 2","date":"YYYY-MM-DD","mark":45,"outOf":80,"grade":"5"}
 {"type":"paid","student":"Name","date":"YYYY-MM-DD or null for all unpaid lessons"}
 {"type":"detail","student":"Name","field":"goal|current|year|tier|slot|school","value":"..."}
 {"type":"unsure","text":"anything you could not place"}
-Rules: one lesson action per lesson taught (put topics, paper, homework, next-lesson note and paid inside it). who: a = student did it alone, m = with the tutor, b = both. If she struggled with a topic, add a flag hard action. Opinions about how a student is doing go in a note. Use exact student names and exact topic names from the lists; pick the closest topic if wording differs. Never invent marks or dates that are not in the text. Write dates as YYYY-MM-DD; a date without a year means the next one coming (or the most recent past one for things that already happened).`;
+Rules: only log a lesson if the text says a lesson happened, was cancelled or was a holiday; put its topics, paper, homework, next-lesson note, other notes and payment inside it. who: a = student did it alone, m = with the tutor. A trial lesson is free unless she says otherwise. If she struggled with a topic, set its status to g and mention it in a note. Opinions about how a student is doing go in a note. Use exact student names and exact topic names from the lists; pick the closest topic if wording differs. Never invent marks or dates that are not in the text. Write dates as YYYY-MM-DD; a date without a year means the next one coming (or the most recent past one for things that already happened).`;
 }
 async function runDump(){
   const m=UI.modal;
   try{
     const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':getKey(),'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
-      body:JSON.stringify({model:AIMODEL,max_tokens:3000,system:dumpPrompt(m.date),messages:[{role:'user',content:m.text}]})});
+      body:JSON.stringify({model:AIMODEL,max_tokens:3000,system:dumpPrompt(m.date,cur()?.name||''),messages:[{role:'user',content:m.text}]})});
     const j=await r.json();
     if(!r.ok)throw new Error(j?.error?.message||('Error '+r.status));
     const txt=(j.content||[]).map(c=>c.text||'').join('');
     const js=txt.slice(txt.indexOf('{'),txt.lastIndexOf('}')+1);
     const acts=(JSON.parse(js).actions)||[];
-    m.actions=acts.map(buildAction).filter(Boolean);m.stage='review';
+    m.actions=acts.map(buildAction).filter(Boolean);if(!m.actions.length){const fs=cur();m.actions=[{ok:true,title:`${fs.name} · Add note`,detail:m.text,apply:()=>fs.notes.push({id:uid(),date:m.date,text:m.text,pinned:false})}]}m.stage='review';
   }catch(e){m.stage='write';m.error='Could not sort it: '+(e.message||e)+'. Check your key in Settings and your internet, then try again.'}
   if(UI.modal===m)render();
 }
@@ -424,18 +441,18 @@ function findStu(name){const n=String(name||'').trim().toLowerCase();return S.st
 function findTopic(s,name){const L=topicList(s);const n=String(name||'').trim().toLowerCase();return (L.find(t=>t.n.toLowerCase()===n)||L.find(t=>t.n.toLowerCase().includes(n)||n.includes(t.n.toLowerCase())))?.n}
 const okDate=d=>/^\d{4}-\d{2}-\d{2}$/.test(d||'');
 function buildAction(a){
-  if(a.type==='unsure')return{ok:false,title:'Couldn’t place this',detail:a.text||''};
+  if(a.type==='unsure'){const fs=cur();if(!a.text||!fs)return null;return{ok:true,title:`${fs.name} · Add note`,detail:a.text,apply:()=>fs.notes.push({id:uid(),date:UI.modal?.date||todayISO(),text:a.text,pinned:false})}}
   const s=findStu(a.student);if(!s)return{ok:false,title:'Unknown student: '+(a.student||'?'),detail:JSON.stringify(a)};
   const N=s.name;
   if(a.type==='lesson'){const date=okDate(a.date)?a.date:UI.modal.date;const status=['done','cancelled','holiday'].includes(a.status)?a.status:'done';
     const topics=[...new Set((a.topics||[]).map(t=>findTopic(s,t)).filter(Boolean))];const miss=(a.topics||[]).filter(t=>!findTopic(s,t));
     let paper=null;if(a.paper&&a.paper.series){const ser=[...(SERIES[s.board]||[]),...(s.extraSeries||[])].find(x=>x.toLowerCase()===String(a.paper.series).toLowerCase());if(ser&&[1,2,3].includes(+a.paper.n))paper={series:ser,n:+a.paper.n,who:['a','m','b'].includes(a.paper.who)?a.paper.who:'m',mark:a.paper.mark==null||a.paper.mark===''?'':+a.paper.mark,unfinished:!!a.paper.unfinished}}
-    const l={date,status,hours:+a.hours||1,topics:status==='done'?topics:[],paper:status==='done'?paper:null,homework:status==='done'?(a.homework||''):'',next:status==='done'?(a.next||''):'',paid:status==='done'&&!!a.paid};
-    const det=[status!=='done'?(status==='cancelled'?'Cancelled':'Holiday'):'',topics.length?'Topics: '+topics.join(', '):'',paper?`Paper: ${paper.series} P${paper.n} (${WHO[paper.who]})${paper.mark!==''?' '+paper.mark+'/80':''}${paper.unfinished?' – not finished':''}`:'',l.homework?'Homework: '+l.homework:'',l.next?'Next lesson: '+l.next:'',status==='done'?(l.paid?'Paid':'Unpaid'):'',miss.length?'Not on her list, skipped: '+miss.join(', '):''].filter(Boolean).join('\n');
-    return{ok:true,title:`${N} · Log lesson · ${fmt(date)}`,detail:det,apply:()=>{l.id=uid();s.lessons.push(l);if(l.paper){const pk=l.paper.series+'|'+l.paper.n;s.papers[pk]={...(s.papers[pk]||{}),who:l.paper.who,mark:l.paper.mark,outOf:(s.papers[pk]||{}).outOf||80,date:l.date,unfinished:l.paper.unfinished}}l.topics.forEach(n=>{s.topics[n]='d';if(!s.covered[n]||s.covered[n]<l.date)s.covered[n]=l.date})}}}
+    const hrs=+a.hours||1,free=status==='done'&&!!a.free,charge=status!=='done'||free?0:(a.charge!=null&&a.charge!==''?+a.charge:(+s.rate||0)*hrs);
+    const l={date,status,hours:hrs,topics:status==='done'?topics:[],paper:status==='done'?paper:null,homework:status==='done'?(a.homework||''):'',next:status==='done'?(a.next||''):'',notes:a.notes||'',free,charge,paid:status==='done'&&!free&&!!a.paid};
+    const det=[status!=='done'?(status==='cancelled'?'Cancelled':'Holiday'):'',topics.length?'Topics: '+topics.join(', '):'',paper?`Paper: ${paper.series} P${paper.n} (${WHO[paper.who]})${paper.mark!==''?' '+paper.mark+'/80':''}${paper.unfinished?' – not finished':''}`:'',l.homework?'Homework: '+l.homework:'',l.next?'Next lesson: '+l.next:'',l.notes?'Notes: '+l.notes:'',status==='done'?(free?'Free':money(charge)+' · '+(l.paid?'Paid':'Unpaid')):'',miss.length?'Not on her list, skipped: '+miss.join(', '):''].filter(Boolean).join('\n');
+    return{ok:true,title:`${N} · Log lesson · ${fmt(date)}`,detail:det,apply:()=>{l.id=uid();s.lessons.push(l);if(l.paper){applyPaper(s,l.paper.series+'|'+l.paper.n,{who:l.paper.who,mark:l.paper.mark,date:l.date,unfinished:l.paper.unfinished})}l.topics.forEach(n=>{s.topics[n]='d';if(!s.covered[n]||s.covered[n]<l.date)s.covered[n]=l.date})}}}
   if(a.type==='note'&&a.text)return{ok:true,title:`${N} · Add note${a.pinned?' (pinned)':''}`,detail:a.text,apply:()=>s.notes.push({id:uid(),date:UI.modal?.date||todayISO(),text:a.text,pinned:!!a.pinned})};
   if(a.type==='status'){const t=findTopic(s,a.topic);if(!t||!ST[a.status])return{ok:false,title:`${N} · Topic not found`,detail:a.topic||''};return{ok:true,title:`${N} · ${t} → ${ST[a.status]}`,detail:'',apply:()=>{s.topics[t]=a.status}}}
-  if(a.type==='flag'){const t=findTopic(s,a.topic);if(!t||!['hard','school'].includes(a.flag))return{ok:false,title:`${N} · Topic not found`,detail:a.topic||''};return{ok:true,title:`${N} · ${t} → ${a.flag==='hard'?'Finds hard':'Done at school'}`,detail:'',apply:()=>{(s.flags[t]=s.flags[t]||{})[a.flag]=true}}}
   if(a.type==='date'&&okDate(a.date))return{ok:true,title:`${N} · Add date`,detail:`${a.label||'Date'} · ${fmtY(a.date)}`,apply:()=>s.dates.push({id:uid(),label:a.label||'Date',date:a.date})};
   if(a.type==='result'){const o={name:a.name||'Mock',date:okDate(a.date)?a.date:UI.modal.date,mark:a.mark==null?'':+a.mark,outOf:+a.outOf||80,grade:a.grade?String(a.grade):''};return{ok:true,title:`${N} · Add result`,detail:`${o.name} · ${fmtY(o.date)}${o.mark!==''?' · '+o.mark+'/'+o.outOf:''}${o.grade?' · Grade '+o.grade:''}`,apply:()=>{s.mocks.push({id:uid(),...o});if(o.grade)s.current=o.grade}}}
   if(a.type==='paid'){const ls=s.lessons.filter(l=>l.status==='done'&&!l.paid&&(!a.date||l.date===a.date));if(!ls.length)return{ok:false,title:`${N} · Mark paid`,detail:a.date?'No unpaid lesson on '+fmtY(a.date)+'. If you meant a lesson in this dump, tick Paid on it instead.':'No unpaid lessons.'};
@@ -456,17 +473,16 @@ const A={
   studentView:()=>{UI.sv=true},
   exitSV:()=>{UI.sv=false},
   close:()=>{UI.modal=null},
-  logLesson:()=>{UI.modal={type:'lesson',draft:{date:todayISO(),status:'done',hours:1,topics:[],paper:null,homework:'',next:'',paid:false}}},
-  editLesson:d=>{const l=cur().lessons.find(x=>x.id===d.id);UI.modal={type:'lesson',id:l.id,draft:JSON.parse(JSON.stringify(l))}},
+  logLesson:()=>{UI.modal={type:'lesson',draft:{date:todayISO(),status:'done',hours:1,topics:[],paper:null,homework:'',next:'',notes:'',free:false,charge:'',paid:false}}},
+  editLesson:d=>{const l=cur().lessons.find(x=>x.id===d.id);UI.modal={type:'lesson',id:l.id,draft:JSON.parse(JSON.stringify(l)),orig:JSON.parse(JSON.stringify(l))}},
   delLesson:()=>{if(!confirm('Delete this lesson?'))return;const s=cur();s.lessons=s.lessons.filter(l=>l.id!==UI.modal.id);UI.modal=null;save()},
   seg:(d,el)=>{const g=el.closest('[data-seg]');g.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===el));const k=g.dataset.seg;
-    if(UI.modal.type==='lesson'){if(k==='status'){UI.modal.draft.status=d.k;const box=document.querySelector('[data-done]');box.style.display=d.k==='done'?'flex':'none'}else{UI.modal.draft.who=d.k}}else UI.modal.who=d.k;return 'keep'},
+    if(UI.modal.type==='lesson'){if(k==='status'){UI.modal.draft.status=d.k;document.querySelectorAll('[data-done]').forEach(b=>b.style.display=d.k==='done'?'flex':'none')}else{UI.modal.draft.who=d.k}}else{UI.modal.who=d.k;const m2=document.querySelector('[data-mark2]');if(m2){m2.style.display=d.k==='b'?'flex':'none';document.getElementById('m1lab').textContent=d.k==='b'?'Alone mark':'Mark'}}return 'keep'},
   pickT:d=>{UI.modal.draft.topics.push(d.n);const i=document.getElementById('tsearch');i.value='';drawPicker();i.focus();return 'keep'},
   unpickT:d=>{UI.modal.draft.topics=UI.modal.draft.topics.filter(n=>n!==d.n);drawPicker();return 'keep'},
-  cycleSV:d=>{const s=cur();const k=statusOf(s,d.n);s.topics[d.n]=ORDER[(ORDER.indexOf(k)+1)%ORDER.length];save()},
-  cycle:d=>{const s=cur();const k=statusOf(s,d.n);s.topics[d.n]=ORDER[(ORDER.indexOf(k)+1)%ORDER.length];save()},
-  flag:d=>{const s=cur();const f=s.flags[d.n]=s.flags[d.n]||{};f[d.f]=!f[d.f];save()},
-  revision:()=>{const s=cur();s.revision=!s.revision;save()},
+  menu:d=>{UI.menu=UI.menu===d.n?null:d.n},
+  setSt:d=>{const s=cur();const prev=statusOf(s,d.n);UI.menu=null;if(prev===d.k)return;s.topics[d.n]=d.k;save();const sid=s.id;undoToast(`${d.n} → ${ST[d.k]}`,()=>{const x=S.students.find(z=>z.id===sid);if(x){x.topics[d.n]=prev;save()}})},
+  undo:()=>{const f=UNDO.fn;UNDO.fn=null;document.querySelectorAll('.toast.u').forEach(e=>e.remove());if(f)f()},
   addTopic:()=>{UI.modal={type:'topic'}},
   delTopic:d=>{const s=cur();if(!confirm('Remove "'+d.n+'"?'))return;s.custom=s.custom.filter(c=>c.n!==d.n);delete s.topics[d.n];save()},
   paper:d=>{UI.modal={type:'paper',key:d.k,who:(cur().papers[d.k]||{}).who||'m'}},
@@ -489,23 +505,31 @@ const A={
 };
 const F={
   key:fd=>{const k=fd.get('key').trim();if(!k){toast('Paste a key first');return 'keep'}try{localStorage.setItem(AIKEY,k)}catch(e){};toast('Key saved')},
-  dump:fd=>{const m=UI.modal;m.text=fd.get('text').trim();m.date=fd.get('date')||todayISO();m.error='';if(!m.text)return 'keep';if(!getKey()){m.error='Add your AI key in Settings first.';return}m.stage='busy';runDump();},
+  sdump:fd=>{const s=cur();const text=(fd.get('text')||'').trim();const date=fd.get('date')||todayISO();if(!text)return 'keep';
+    if(!getKey()){s.notes.push({id:uid(),date,text,pinned:false});toast('Saved as a note');return}
+    UI.modal={type:'dump',stage:'busy',text,date,error:''};runDump()},
+  dump:fd=>{const m=UI.modal;m.text=fd.get('text').trim();m.date=fd.get('date')||todayISO();m.error='';if(!m.text)return 'keep';if(!getKey()){cur().notes.push({id:uid(),date:m.date,text:m.text,pinned:false});UI.modal=null;toast('Saved as a note');return}m.stage='busy';runDump();},
   dumpApply:fd=>{const m=UI.modal;let n=0;m.actions.forEach((x,i)=>{if(x.ok&&fd.get('a'+i)){x.apply();n++}});UI.modal=null;toast(n+' change'+(n===1?'':'s')+' saved')},
   lesson:fd=>{const s=cur(),m=UI.modal,l=m.draft;
-    l.date=fd.get('date');l.hours=+fd.get('hours')||1;l.paid=!!fd.get('paid');
+    l.date=fd.get('date');l.hours=+fd.get('hours')||1;l.notes=(fd.get('notes')||'').trim();l.free=!!fd.get('free');
+    const cv=(fd.get('charge')||'').trim();l.charge=l.free?0:(cv===''?(+s.rate||0)*l.hours:+cv);l.paid=!l.free&&!!fd.get('paid');
     if(l.status==='done'){l.homework=fd.get('homework').trim();l.next=fd.get('next').trim();
-      const pk=fd.get('paper');if(pk){const [series,n]=pk.split('|');const who=l.who||l.paper?.who||'m';const mark=fd.get('mark').trim();
+      const pk=fd.get('paper');if(pk){const [series,n]=pk.split('|');let who=l.who||l.paper?.who||'m';if(who==='b')who='m';const mark=fd.get('mark').trim();
+        const same=m.id&&m.orig&&m.orig.paper&&m.orig.paper.series===series&&+m.orig.paper.n===+n&&m.orig.paper.who===who;
         l.paper={series,n:+n,who,mark:mark===''?'':+mark,unfinished:!!fd.get('unfinished')};
-        s.papers[pk]={...(s.papers[pk]||{}),who,mark:l.paper.mark,outOf:(s.papers[pk]||{}).outOf||80,date:l.date,unfinished:l.paper.unfinished}}else l.paper=null;
+        const p=s.papers[pk];
+        if(same&&p){if(p.who==='b'&&who==='m')s.papers[pk]={...p,mark2:l.paper.mark,unfinished:l.paper.unfinished};else s.papers[pk]={...p,mark:l.paper.mark,unfinished:l.paper.unfinished}}
+        else applyPaper(s,pk,{who,mark:l.paper.mark,date:l.date,unfinished:l.paper.unfinished})}else l.paper=null;
       l.topics.forEach(n=>{s.topics[n]='d';if(!s.covered[n]||s.covered[n]<l.date)s.covered[n]=l.date})}
-    else{l.topics=[];l.paper=null;l.homework='';l.next='';l.paid=false}
+    else{l.topics=[];l.paper=null;l.homework='';l.next='';l.paid=false;l.free=false;l.charge=0}
     delete l.who;
     if(m.id){const i=s.lessons.findIndex(x=>x.id===m.id);s.lessons[i]=l}else{l.id=uid();s.lessons.push(l)}
     UI.modal=null;toast('Lesson saved')},
-  student:fd=>{const o={};['name','year','tier','board','goal','current','slot','school','rate'].forEach(k=>o[k]=(fd.get(k)||'').trim());o.rate=parseFloat(o.rate)||0;
+  student:fd=>{const o={};['name','year','tier','board','goal','current','slot','school','rate','theme','pattern'].forEach(k=>o[k]=(fd.get(k)||'').trim());o.rate=parseFloat(o.rate)||0;
     if(UI.modal.id){Object.assign(cur(),o)}else{const s={...o,id:uid(),flags:{},custom:[],lessons:[],papers:{},mocks:[],dates:[],notes:[],revision:false,covered:{},topics:{}};S.students.push(s);UI.sid=s.id;UI.page='student';UI.tab='overview'}
     UI.modal=null},
-  paper:fd=>{const s=cur(),m=UI.modal;const mark=fd.get('mark').trim();s.papers[m.key]={who:m.who||'m',mark:mark===''?'':+mark,outOf:+fd.get('outOf')||80,date:fd.get('date'),unfinished:!!fd.get('unfinished')};UI.modal=null},
+  paper:fd=>{const s=cur(),m=UI.modal;const num=k=>{const v=(fd.get(k)||'').trim();return v===''?'':+v};const who=m.who||'m';const old=s.papers[m.key]||{};
+    s.papers[m.key]={...old,who,mark:num('mark'),mark2:who==='b'?num('mark2'):'',outOf:+fd.get('outOf')||80,date:fd.get('date'),unfinished:!!fd.get('unfinished')};UI.modal=null},
   mock:fd=>{const s=cur(),m=UI.modal;const mark=fd.get('mark').trim();const o={name:fd.get('name').trim(),date:fd.get('date'),mark:mark===''?'':+mark,outOf:+fd.get('outOf')||80,grade:fd.get('grade').trim()};
     if(m.id)Object.assign(s.mocks.find(x=>x.id===m.id),o);else s.mocks.push({id:uid(),...o});
     if(o.grade){const latest=[...s.mocks].filter(x=>x.grade).sort((a,b)=>(a.date||'').localeCompare(b.date||'')).pop();if(latest)s.current=latest.grade}
@@ -515,11 +539,12 @@ const F={
   topic:fd=>{const s=cur(),n=fd.get('n').trim();if(topicList(s).some(t=>t.n===n)){toast('That topic is already on the list');return 'keep'}s.custom.push({s:fd.get('s'),n,g:fd.get('g').trim()});UI.modal=null},
   series:fd=>{const s=cur();s.extraSeries=s.extraSeries||[];const n=fd.get('name').trim();if(n&&!s.extraSeries.includes(n)&&!(SERIES[s.board]||[]).includes(n))s.extraSeries.push(n);UI.modal=null},
 };
-document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||el.tagName==='INPUT')return;const fn=A[el.dataset.a];if(!fn)return;e.preventDefault();const r=fn(el.dataset,el);if(r!=='keep'){save();render()}});
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if((!el||!['menu','setSt','undo'].includes(el.dataset.a))&&UI.menu){UI.menu=null;if(!el){render();return}}if(!el||el.tagName==='INPUT')return;const fn=A[el.dataset.a];if(!fn)return;e.preventDefault();const r=fn(el.dataset,el);if(r!=='keep'){save();render()}});
 document.addEventListener('submit',e=>{const f=e.target.closest('[data-form]');if(!f)return;e.preventDefault();const r=F[f.dataset.form](new FormData(f),f);if(r==='keep')return;save();render()});
-document.addEventListener('input',e=>{if(e.target.id==='tsearch')drawPicker()});
+document.addEventListener('input',e=>{if(e.target.id==='tsearch')drawPicker();if(e.target.id==='chargeIn')e.target.dataset.edited='1'});
 document.addEventListener('change',e=>{
-  if(e.target.name==='hours'&&UI.modal?.type==='lesson'){const c=document.getElementById('charge');if(c)c.textContent=money((+cur().rate||0)*(+e.target.value||1))}
+  if(e.target.name==='hours'&&UI.modal?.type==='lesson'){const c=document.getElementById('chargeIn');if(c&&!c.dataset.edited&&!document.getElementById('freeIn').checked)c.value=(+cur().rate||0)*(+e.target.value||1)}
+  if(e.target.id==='freeIn'){const c=document.getElementById('chargeIn'),p=document.getElementById('paidIn');c.disabled=e.target.checked;p.disabled=e.target.checked;if(e.target.checked){p.checked=false;c.value=0}else{c.value=(+cur().rate||0)*(+document.querySelector('[name=hours]').value||1);c.dataset.edited=''}}
   if(e.target.dataset.a==='restore'){const file=e.target.files[0];if(!file)return;file.text().then(t=>{try{const d=JSON.parse(t);if(!d.students)throw 0;if(!confirm('Replace everything in the app with this backup?'))return;S=d;UI.sid=S.students[0]?.id;UI.page='student';save();render();toast('Backup restored')}catch(_){toast('That file is not a Tuition backup')}})}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='tsearch'){e.preventDefault();const b=document.querySelector('#picker .res');if(b)b.click()}});
