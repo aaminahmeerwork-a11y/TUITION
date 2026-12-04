@@ -140,6 +140,11 @@ textarea.in{resize:vertical;min-height:76px;font-weight:400;width:100%}
 .sw input:checked+span{box-shadow:0 0 0 3px #1B1A2E}
 .sw input:focus-visible+span{outline:2px solid #1B1A2E;outline-offset:3px}
 .sw small{font-size:11px;font-weight:500;color:var(--grey-d);text-align:center;line-height:1.2}
+.todo{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#F8F7FC}
+.todo label{display:flex;align-items:center;gap:10px;flex:1;min-width:0;font-size:14px;cursor:pointer}
+.todo input{width:18px;height:18px;accent-color:var(--v);flex-shrink:0}
+.todo.done span{text-decoration:line-through;color:var(--mute)}
+.todoform{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:4px}
 .stmenu{display:flex;gap:4px;flex-wrap:wrap}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;font-size:14px;z-index:40}
 </style>
@@ -233,12 +238,13 @@ function upcoming(s){return s.dates.filter(d=>d.date&&daysTo(d.date)>=0).sort((a
 function render(){
   const app=document.getElementById('app');
   const s=cur();
-  const th=themeOf(UI.page==='settings'?null:s);
-  app.innerHTML=`<div class="layout" style="${esc(th.style)}">${renderNav()}<main>${UI.page==='settings'?renderSettings():s?renderStudent(s):`<div class="card" style="display:flex;flex-direction:column;gap:12px;max-width:640px"><h2>No students yet</h2><p class="muted" style="margin:0">Add a student with the button on the left, or load your starting data in Settings.</p><button class="btn dark" style="align-self:flex-start" data-a="settings">Go to Settings</button></div>`}</main></div>${UI.modal?renderModal():''}${UI.sv&&s?renderSV(s):''}`;
+  const th=themeOf(UI.page==='student'?s:null);
+  app.innerHTML=`<div class="layout" style="${esc(th.style)}">${renderNav()}<main>${UI.page==='settings'?renderSettings():UI.page==='todo'?renderTodoPage():s?renderStudent(s):`<div class="card" style="display:flex;flex-direction:column;gap:12px;max-width:640px"><h2>No students yet</h2><p class="muted" style="margin:0">Add a student with the button on the left, or load your starting data in Settings.</p><button class="btn dark" style="align-self:flex-start" data-a="settings">Go to Settings</button></div>`}</main></div>${UI.modal?renderModal():''}${UI.sv&&s?renderSV(s):''}`;
   if(UI.modal&&UI.modal.type==='lesson')drawPicker();
 }
 function renderNav(){return `<nav class="side" aria-label="Students">
   <div class="brand"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M7 9v5c0 1.5 2.5 3 5 3s5-1.5 5-3V9"/></svg></i>Tuition</div>
+  <button class="navfoot ${UI.page==='todo'?'on':''}" style="margin:0 0 14px" data-a="todoPage"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>To do${(()=>{const n=S.students.reduce((n,s)=>n+(s.todos||[]).filter(t=>!t.done).length,0);return n?`<span style="margin-left:auto;font-size:12px;font-weight:600;background:var(--ink);color:#fff;border-radius:99px;padding:1px 8px">${n}</span>`:''})()}</button>
   <div class="navlabel">Students</div>
   ${S.students.map(s=>`<button class="stu ${UI.page==='student'&&s.id===UI.sid?'on':''}" data-a="pick" data-id="${s.id}">${avatar(s)}${esc(s.name)}<small>${s.year?'Y'+esc(s.year):''}</small></button>`).join('')}
   <button class="addstu" data-a="addStudent">+ Add student</button>
@@ -276,6 +282,7 @@ function tOverview(s){
       ${ll&&(ll.next||ll.homework)?`<div style="font-size:18px;font-weight:600;line-height:1.4;white-space:pre-wrap">${esc(ll.next)||'No next-lesson note'}</div>${ll.homework?`<div style="font-size:14px;opacity:.92">Homework set: ${esc(ll.homework)}</div>`:''}`:`<div style="font-size:16px;opacity:.95">${ll?'No next-lesson note':'No lessons yet'}</div>`}</section>
     <section class="card" style="display:flex;flex-direction:column;gap:10px">${pinned.length?pinned.map(n=>`<div class="row"><span class="small muted" style="font-weight:600">Pinned note · ${fmt(n.date,{day:'numeric',month:'short'})}</span><button class="btn ghost sm" data-a="pin" data-id="${n.id}">Unpin</button></div><div style="line-height:1.55;white-space:pre-wrap">${esc(n.text)}</div>`).join('<hr style="border:none;border-top:1px solid var(--line);width:100%">'):`<div class="row"><span class="small muted" style="font-weight:600">Pinned note</span><button class="btn ghost sm" data-a="addNote">+ Add note</button></div><div class="empty">No pinned note</div>`}</section>
   </div>
+  <section class="card" style="display:flex;flex-direction:column;gap:8px"><h2>To do</h2>${todoItems(s)}${todoForm(s.id,false)}</section>
   <div class="grid g-2">
     <section class="card" style="display:flex;flex-direction:column;gap:14px"><div class="row"><h2>Marks</h2><span class="keyl"><i style="background:var(--v)"></i>Past paper<i style="background:#1B1A2E;margin-left:10px"></i>Mock</span></div>${marksChart(s)}</section>
     <section class="card" style="display:flex;flex-direction:column;gap:14px"><h2>Topics by section</h2>${st.bySec.length?`<div class="rings">${st.bySec.map((b,i)=>`<div>${ring(b.total?b.done/b.total:0,b.done+'/'+b.total,RINGC[i%4])}<div>${b.sec==='Trigonometry'?'Trig':b.sec}</div></div>`).join('')}</div>`:`<div class="empty">No tier set</div>`}</section>
@@ -322,7 +329,7 @@ function tPapers(s){
     ${series.map(ser=>`<span style="font-size:14px;font-weight:600;padding:12px 4px">${esc(ser)}</span>${[1,2,3].map(n=>cell(ser,n)).join('')}`).join('')}</div></div>`:`<div class="empty">No series for ${esc(s.board)} yet</div>`}
     <div class="row" style="justify-content:flex-end"><button class="btn ghost sm" data-a="addSeries">+ Add a series</button></div></section>
   <section class="card" style="display:flex;flex-direction:column;gap:8px"><div class="row"><h2>Mocks and other results</h2><button class="btn dark sm" data-a="mock">+ Add result</button></div>
-    ${s.mocks.length?`<div class="list">${[...s.mocks].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(m=>`<div class="li"><div><b style="font-weight:600">${esc(m.name)}</b> <span class="muted">· ${fmtY(m.date)||'No date'}</span></div><div class="btns" style="align-items:center"><span style="font-weight:600">${m.mark!==''&&m.mark!=null?m.mark+' / '+(m.outOf||80):''}${m.grade?' · Grade '+esc(m.grade):''}</span><button class="btn ghost sm" data-a="mock" data-id="${m.id}">Edit</button></div></div>`).join('')}</div>`:`<div class="empty">No results yet</div>`}</section>
+    ${s.mocks.length?`<div class="list">${[...s.mocks].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(m=>`<div class="li" style="flex-wrap:wrap"><div><b style="font-weight:600">${esc(m.name)}</b> <span class="muted">· ${fmtY(m.date)||'No date'}</span></div><div class="btns" style="align-items:center"><span style="font-weight:600">${m.mark!==''&&m.mark!=null?m.mark+' / '+(m.outOf||80):''}${m.grade?' · Grade '+esc(m.grade):''}</span><button class="btn ghost sm" data-a="mock" data-id="${m.id}">Edit</button></div>${m.feedback?`<div class="small muted" style="width:100%;white-space:pre-wrap">${esc(m.feedback)}</div>`:''}</div>`).join('')}</div>`:`<div class="empty">No results yet</div>`}</section>
   <section class="card" style="display:flex;flex-direction:column;gap:8px"><div class="row"><h2>Key dates</h2><button class="btn dark sm" data-a="date">+ Add a date</button></div>
     ${s.dates.length?`<div class="list">${[...s.dates].sort((a,b)=>a.date.localeCompare(b.date)).map(d=>{const n=daysTo(d.date);return `<div class="li"><div><b style="font-weight:600">${esc(d.label)}</b> <span class="muted">· ${fmtY(d.date)}</span></div><div class="btns" style="align-items:center"><span class="small" style="font-weight:600;color:${n<0?'var(--mute)':'var(--v-d)'}">${n<0?'Passed':n===0?'Today':n+' days'}</span><button class="btn ghost sm" data-a="date" data-id="${d.id}">Edit</button></div></div>`}).join('')}</div>`:`<div class="empty">No dates yet</div>`}</section>`;
 }
@@ -355,6 +362,14 @@ function renderSV(s){const st=stats(s),up=upcoming(s);const pct=st.total?st.done
   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(270px,1fr));align-items:start">${st.bySec.map(b=>`<section class="card" style="padding:18px;display:flex;flex-direction:column;gap:6px"><div class="row"><h2 style="font-size:15px">${b.sec}</h2><span class="small muted">${b.done} / ${b.total}</span></div>
     ${topicList(s).filter(t=>t.s===b.sec).map(t=>{const k=statusOf(s,t.n);return `<button class="svitem st-${k}" style="border:none;width:100%;text-align:left;cursor:pointer" data-a="menu" data-n="${esc(t.n)}" title="${ST[k]}"><span>${esc(t.n)}</span><span style="opacity:.75;font-size:11px;font-weight:600">${esc(t.g)}</span></button>${UI.menu===t.n?`<div class="stmenu" style="padding:2px 0 6px">${ORDER.map(o=>`<button class="status st-${o}" style="min-width:0;flex:1;${o===k?'outline:2px solid #1B1A2E':''}" data-a="setSt" data-n="${esc(t.n)}" data-k="${o}">${o==='k'?'Already know':ST[o]}</button>`).join('')}</div>`:''}`}).join('')}</section>`).join('')}</div></div></div>`}
 
+function todoItems(s,opts={}){const T=(s.todos||[]).filter(t=>opts.all||!t.done||t.doneDate===todayISO());
+  return T.sort((a,b)=>(a.done-b.done)||((a.due||'9999').localeCompare(b.due||'9999'))).map(t=>{const od=t.due&&!t.done&&daysTo(t.due)<0;
+    return `<div class="todo ${t.done?'done':''}"><label><input type="checkbox" data-a="todoTick" data-sid="${s.id}" data-id="${t.id}" ${t.done?'checked':''}><span>${esc(t.text)}</span></label>${t.due?`<span class="small" style="font-weight:600;color:${od?'var(--peach-d)':'var(--mute)'};white-space:nowrap">${od?'Overdue · ':''}${fmt(t.due,{day:'numeric',month:'short'})}</span>`:''}<button class="link" style="color:var(--mute);font-size:16px" data-a="todoDel" data-sid="${s.id}" data-id="${t.id}" aria-label="Delete to-do">×</button></div>`}).join('')}
+function todoForm(sid,withStudent){return `<form data-form="todo" class="todoform">${withStudent?`<select class="in" name="sid" aria-label="Student">${S.students.map(x=>`<option value="${x.id}" ${x.id===sid?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`:`<input type="hidden" name="sid" value="${sid}">`}<input class="in" name="text" placeholder="Add a to-do" aria-label="New to-do" style="flex:1;min-width:180px" required><input class="in" type="date" name="due" aria-label="Due date"><button class="btn dark sm">Add</button></form>`}
+function renderTodoPage(){const open=S.students.reduce((n,s)=>n+(s.todos||[]).filter(t=>!t.done).length,0);
+  return `<div class="head"><div class="who"><h1>To do</h1></div><span class="chip" style="font-weight:600">${open} open</span></div>
+  <section class="card" style="display:flex;flex-direction:column;gap:10px">${todoForm(UI.sid,true)}</section>
+  ${S.students.map(s=>{const items=todoItems(s);if(!items)return '';const t=themeOf(s);return `<section class="card" style="display:flex;flex-direction:column;gap:6px;border-left:0"><div class="row"><h2 style="display:flex;align-items:center;gap:10px">${avatar(s)}${esc(s.name)}</h2><button class="link" data-a="pick" data-id="${s.id}">Open</button></div>${items}</section>`}).join('')||'<div class="card empty">Nothing to do</div>'}`}
 /* ---------- modals ---------- */
 function renderModal(){const m=UI.modal,s=cur();
   if(m.type==='lesson'){const l=m.draft;
@@ -399,6 +414,7 @@ function renderModal(){const m=UI.modal,s=cur();
     return `<div class="scrim"><form class="modal narrow" data-form="mock"><h1>${m.id?'Edit result':'Add a result'}</h1><div class="sec">
     <label class="f">Name<input class="in" name="name" value="${esc(x.name)}" placeholder="School mock 2" required></label>
     <div class="fields"><label class="f">Date<input class="in" type="date" name="date" value="${x.date||''}"></label><label class="f">Mark<input class="in" name="mark" inputmode="numeric" value="${x.mark??''}" style="width:80px"></label><label class="f">Out of<input class="in" name="outOf" inputmode="numeric" value="${x.outOf||80}" style="width:80px"></label><label class="f">Grade<input class="in" name="grade" value="${esc(x.grade)}" style="width:80px"></label></div>
+    <label class="f">Feedback<textarea class="in" name="feedback" style="min-height:110px">${esc(x.feedback||'')}</textarea></label>
 </div>
     <div class="foot">${m.id?`<button type="button" class="btn danger" data-a="delMock">Delete</button>`:'<span></span>'}<div class="btns"><button type="button" class="btn ghost" data-a="close">Cancel</button><button class="btn dark">Save</button></div></div></form></div>`}
   if(m.type==='date'){const x=s.dates.find(k=>k.id===m.id)||{label:'',date:''};
@@ -443,11 +459,12 @@ Reply with ONLY a JSON object {"actions":[...]} and nothing else. Each action is
 {"type":"note","student":"Name","text":"the note in the tutor's own words","pinned":false}
 {"type":"status","student":"Name","topic":"exact topic name","status":"g|d|k"}  (g need to go over, d covered in tuition, k already knows it without tuition)
 {"type":"date","student":"Name","label":"School mock 3","date":"YYYY-MM-DD"}
-{"type":"result","student":"Name","name":"School mock 2","date":"YYYY-MM-DD","mark":45,"outOf":80,"grade":"5"}
+{"type":"result","student":"Name","name":"School mock 2","date":"YYYY-MM-DD","mark":45,"outOf":80,"grade":"5","feedback":"any feedback about the mock"}
+{"type":"todo","student":"Name","text":"something the tutor needs to do, e.g. make the mock","due":"YYYY-MM-DD or null"}
 {"type":"paid","student":"Name","date":"YYYY-MM-DD or null for all unpaid lessons"}
 {"type":"detail","student":"Name","field":"goal|current|year|tier|slot|school","value":"..."}
 {"type":"unsure","text":"anything you could not place"}
-Rules: only log a lesson if the text says a lesson happened, was cancelled or was a holiday; put its topics, paper, homework, next-lesson note, other notes and payment inside it. who: a = student did it alone, m = with the tutor. A trial lesson is free unless she says otherwise. If she struggled with a topic, set its status to g and mention it in a note. Opinions about how a student is doing go in a note. Use exact student names and exact topic names from the lists; pick the closest topic if wording differs. Never invent marks or dates that are not in the text. Write dates as YYYY-MM-DD; a date without a year means the next one coming (or the most recent past one for things that already happened).`;
+Rules: only log a lesson if the text says a lesson happened, was cancelled or was a holiday; put its topics, paper, homework, next-lesson note, other notes and payment inside it. who: a = student did it alone, m = with the tutor. A trial lesson is free unless she says otherwise. If she struggled with a topic, set its status to g and mention it in a note. Opinions about how a student is doing go in a note. Things the tutor says she needs to do (make a mock, show her something, print something) are todo actions. Use exact student names and exact topic names from the lists; pick the closest topic if wording differs. Never invent marks or dates that are not in the text. Write dates as YYYY-MM-DD; a date without a year means the next one coming (or the most recent past one for things that already happened).`;
 }
 async function runDump(){
   const m=UI.modal;
@@ -480,9 +497,10 @@ function buildAction(a){
   if(a.type==='note'&&a.text)return{ok:true,title:`${N} · Add note${a.pinned?' (pinned)':''}`,detail:a.text,apply:()=>s.notes.push({id:uid(),date:UI.modal?.date||todayISO(),text:a.text,pinned:!!a.pinned})};
   if(a.type==='status'){const t=findTopic(s,a.topic);if(!t||!ST[a.status])return{ok:false,title:`${N} · Topic not found`,detail:a.topic||''};return{ok:true,title:`${N} · ${t} → ${ST[a.status]}`,detail:'',apply:()=>{s.topics[t]=a.status}}}
   if(a.type==='date'&&okDate(a.date))return{ok:true,title:`${N} · Add date`,detail:`${a.label||'Date'} · ${fmtY(a.date)}`,apply:()=>s.dates.push({id:uid(),label:a.label||'Date',date:a.date})};
-  if(a.type==='result'){const o={name:a.name||'Mock',date:okDate(a.date)?a.date:UI.modal.date,mark:a.mark==null?'':+a.mark,outOf:+a.outOf||80,grade:a.grade?String(a.grade):''};return{ok:true,title:`${N} · Add result`,detail:`${o.name} · ${fmtY(o.date)}${o.mark!==''?' · '+o.mark+'/'+o.outOf:''}${o.grade?' · Grade '+o.grade:''}`,apply:()=>{s.mocks.push({id:uid(),...o});if(o.grade)s.current=o.grade}}}
+  if(a.type==='result'){const o={name:a.name||'Mock',date:okDate(a.date)?a.date:UI.modal.date,mark:a.mark==null?'':+a.mark,outOf:+a.outOf||80,grade:a.grade?String(a.grade):'',feedback:a.feedback||''};return{ok:true,title:`${N} · Add result`,detail:`${o.name} · ${fmtY(o.date)}${o.mark!==''?' · '+o.mark+'/'+o.outOf:''}${o.grade?' · Grade '+o.grade:''}${o.feedback?'\nFeedback: '+o.feedback:''}`,apply:()=>{s.mocks.push({id:uid(),...o});if(o.grade)s.current=o.grade}}}
   if(a.type==='paid'){const ls=s.lessons.filter(l=>l.status==='done'&&!l.paid&&(!a.date||l.date===a.date));if(!ls.length)return{ok:false,title:`${N} · Mark paid`,detail:a.date?'No unpaid lesson on '+fmtY(a.date)+'. If you meant a lesson in this dump, tick Paid on it instead.':'No unpaid lessons.'};
     return{ok:true,title:`${N} · Mark paid`,detail:ls.map(l=>fmt(l.date)).join(', '),apply:()=>ls.forEach(l=>l.paid=true)}}
+  if(a.type==='todo'&&a.text)return{ok:true,title:`${N} · Add to-do`,detail:a.text+(okDate(a.due)?' · by '+fmt(a.due):''),apply:()=>{(s.todos=s.todos||[]).push({id:uid(),text:a.text,due:okDate(a.due)?a.due:'',done:false})}};
   if(a.type==='detail'&&['goal','current','year','tier','slot','school'].includes(a.field)){let v=String(a.value??'');if(a.field==='tier')v=/^f/i.test(v)?'F':/^h/i.test(v)?'H':'';const label={goal:'Goal',current:'Currently',year:'Year',tier:'Tier',slot:'Lesson time',school:'School'}[a.field];
     return{ok:true,title:`${N} · ${label} → ${a.field==='tier'?(v==='F'?'Foundation':v==='H'?'Higher':'Not set'):v}`,detail:'',apply:()=>{s[a.field]=v}}}
   return{ok:false,title:'Couldn’t use this',detail:JSON.stringify(a)};
@@ -492,6 +510,9 @@ function buildAction(a){
 const A={
   pick:d=>{UI.sid=d.id;UI.page='student';UI.tab='overview';UI.filter='all'},
   settings:()=>{UI.page='settings'},
+  todoPage:()=>{UI.page='todo'},
+  todoTick:(d,el)=>{const s=S.students.find(x=>x.id===d.sid);const t=s.todos.find(x=>x.id===d.id);t.done=!t.done;t.doneDate=t.done?todayISO():'';save()},
+  todoDel:d=>{const s=S.students.find(x=>x.id===d.sid);s.todos=s.todos.filter(x=>x.id!==d.id);save()},
   tab:d=>{UI.tab=d.k},
   filter:d=>{UI.filter=d.k},
   addStudent:()=>{UI.modal={type:'student'}},
@@ -530,6 +551,7 @@ const A={
   backup:()=>{const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='tuition-backup-'+todayISO()+'.json';document.body.appendChild(a);a.click();a.remove();toast('Backup downloaded');return 'keep'},
 };
 const F={
+  todo:fd=>{const s=S.students.find(x=>x.id===fd.get('sid'));const text=(fd.get('text')||'').trim();if(!s||!text)return 'keep';(s.todos=s.todos||[]).push({id:uid(),text,due:fd.get('due')||'',done:false})},
   key:fd=>{const k=fd.get('key').trim();if(!k){toast('Paste a key first');return 'keep'}try{localStorage.setItem(AIKEY,k)}catch(e){};toast('Key saved')},
   sdump:fd=>{const s=cur();const text=(fd.get('text')||'').trim();const date=fd.get('date')||todayISO();if(!text)return 'keep';
     if(!getKey()){s.notes.push({id:uid(),date,text,pinned:false});toast('Saved as a note');return}
@@ -556,7 +578,7 @@ const F={
     UI.modal=null},
   paper:fd=>{const s=cur(),m=UI.modal;const num=k=>{const v=(fd.get(k)||'').trim();return v===''?'':+v};const who=m.who||'m';const old=s.papers[m.key]||{};
     s.papers[m.key]={...old,who,mark:num('mark'),mark2:who==='b'?num('mark2'):'',outOf:+fd.get('outOf')||80,date:fd.get('date'),unfinished:!!fd.get('unfinished')};UI.modal=null},
-  mock:fd=>{const s=cur(),m=UI.modal;const mark=fd.get('mark').trim();const o={name:fd.get('name').trim(),date:fd.get('date'),mark:mark===''?'':+mark,outOf:+fd.get('outOf')||80,grade:fd.get('grade').trim()};
+  mock:fd=>{const s=cur(),m=UI.modal;const mark=fd.get('mark').trim();const o={name:fd.get('name').trim(),date:fd.get('date'),mark:mark===''?'':+mark,outOf:+fd.get('outOf')||80,grade:fd.get('grade').trim(),feedback:(fd.get('feedback')||'').trim()};
     if(m.id)Object.assign(s.mocks.find(x=>x.id===m.id),o);else s.mocks.push({id:uid(),...o});
     if(o.grade){const latest=[...s.mocks].filter(x=>x.grade).sort((a,b)=>(a.date||'').localeCompare(b.date||'')).pop();if(latest)s.current=latest.grade}
     UI.modal=null},
@@ -569,6 +591,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if((
 document.addEventListener('submit',e=>{const f=e.target.closest('[data-form]');if(!f)return;e.preventDefault();const r=F[f.dataset.form](new FormData(f),f);if(r==='keep')return;save();render()});
 document.addEventListener('input',e=>{if(e.target.id==='tsearch')drawPicker();if(e.target.id==='chargeIn')e.target.dataset.edited='1'});
 document.addEventListener('change',e=>{
+  if(e.target.dataset.a==='todoTick'){A.todoTick(e.target.dataset);render();return}
   if(e.target.name==='hours'&&UI.modal?.type==='lesson'){const c=document.getElementById('chargeIn');if(c&&!c.dataset.edited&&!document.getElementById('freeIn').checked)c.value=(+cur().rate||0)*(+e.target.value||1)}
   if(e.target.id==='freeIn'){const c=document.getElementById('chargeIn'),p=document.getElementById('paidIn');c.disabled=e.target.checked;p.disabled=e.target.checked;if(e.target.checked){p.checked=false;c.value=0}else{c.value=(+cur().rate||0)*(+document.querySelector('[name=hours]').value||1);c.dataset.edited=''}}
   if(e.target.dataset.a==='restore'){const file=e.target.files[0];if(!file)return;file.text().then(t=>{try{const d=JSON.parse(t);if(!d.students)throw 0;if(!confirm('Replace everything in the app with this backup?'))return;S=d;UI.sid=S.students[0]?.id;UI.page='student';save();render();toast('Backup restored')}catch(_){toast('That file is not a Tuition backup')}})}
